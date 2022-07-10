@@ -12,7 +12,7 @@ When changing from native mode to emulation mode, the LDMD #&00 instruction take
 
 ## Half-Carry Flag
 
-The Motorola and Hitachi datasheets says the half-carry flag (H) becomes undefined after the following operations:
+The Motorola and Hitachi datasheets state the half-carry flag (H) becomes undefined after the following operations:
 - ASLA/ASLB/ASL
 - ASRA/ASRB/ASR
 - CMPA/CMPB
@@ -28,7 +28,7 @@ This applies to the 6809, and to the 6309 in both emulation and native modes.
 
 ## SEX
 
-The Motorola datasheet says the SEX instruction clears the overflow flag. That is incorrect, the overflow flag is unaffected.
+The Motorola datasheet states the SEX instruction clears the overflow flag. That is incorrect, the overflow flag is unaffected.
 
 ## DAA
 
@@ -119,7 +119,7 @@ if (cpu6309 && C == 1 && ACCA >= 0x80 && ACCA <= 0x99) {
    }
 }
 ```
-The Motorola and Hitachi datasheets says the overflow flag (V) is cleared.
+The Motorola and Hitachi datasheets state the overflow flag (V) is cleared after DAA.
 
 In practice the overflow flag is updated as follows:
 ```
