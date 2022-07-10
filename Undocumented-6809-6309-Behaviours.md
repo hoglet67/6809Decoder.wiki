@@ -12,7 +12,7 @@ When changing from native mode to emulation mode, the LDMD #&00 instruction take
 
 ## Half-Carry Flag
 
-The Motorola datasheet says the half-carry flag (H) becomes undefined after the following operations:
+The Motorola and Hitachi datasheets says the half-carry flag (H) becomes undefined after the following operations:
 - ASLA/ASLB/ASL
 - ASRA/ASRB/ASR
 - CMPA/CMPB
@@ -26,6 +26,10 @@ In practice, in all these cases the half-carry flag is unaffected by the operati
 
 This applies to the 6809, and to the 6309 in both emulation and native modes.
 
+## SEX
+
+The Motorola datasheet says the SEX instruction clears the overflow flag. That is incorrect, the overflow flag is unaffected.
+
 ## DAA
 
 The DAA operation perform the decimal adjust by adding a correction factor:
@@ -34,13 +38,13 @@ ACCA = ACCA + correction
 ```
 On the 6809 the correction factor is calcuated as expected in all cases, see [Atkinson page 56](https://colorcomputerarchive.com/repo/Documents/Books/Motorola%206809%20and%20Hitachi%206309%20Programming%20Reference%20(Darren%20Atkinson).pdf#page=56) for details:
 ```
-      int correction = 0x00;
-      if (H == 1 || (ACCA & 0x0f) > 0x09) {
-         correction |= 0x06;
-      }
-      if (C == 1 || (ACCA & 0xf0) > 0x90 || ((ACCA & 0xf0) > 0x80 && (ACCA & 0x0f) > 0x09)) {
-         correction |= 0x60;
-      }
+int correction = 0x00;
+if (H == 1 || (ACCA & 0x0f) > 0x09) {
+   correction |= 0x06;
+}
+if (C == 1 || (ACCA & 0xf0) > 0x90 || ((ACCA & 0xf0) > 0x80 && (ACCA & 0x0f) > 0x09)) {
+   correction |= 0x60;
+}
 ```
 On the 6309 the correction factor differs from the 6809 when C=1 and ACCA is in the range 80..99:
 ```
@@ -102,20 +106,20 @@ The 6309 behaviour is consistent in both emulation mode and in native mode. This
 
 The following C code corrects the correction in these cases:
 ```
-      if (cpu6309 && C == 1 && ACCA >= 0x80 && ACCA <= 0x99) {
-                                    // 6809 correction  6309 correction
-         if (ACCA == 0x99) {
-            correction = 0x68 - H;  // 0x60/0x66   ->   0x68/0x67
-         } else if (ACCA == 0x98) {
-            correction = 0x68;      // 0x60/0x66   ->   0x68/0x68
-         } else if (ACCA >= 0x90) {
-            correction += 0x10;     // 0x60/0x66   ->   0x70/0x76
-         } else {
-            correction += 0x20;     // 0x60/0x66   ->   0x80/0x86
-         }
-      }
+if (cpu6309 && C == 1 && ACCA >= 0x80 && ACCA <= 0x99) {
+                              // 6809 correction  6309 correction
+   if (ACCA == 0x99) {
+      correction = 0x68 - H;  // 0x60/0x66   ->   0x68/0x67
+   } else if (ACCA == 0x98) {
+      correction = 0x68;      // 0x60/0x66   ->   0x68/0x68
+   } else if (ACCA >= 0x90) {
+      correction += 0x10;     // 0x60/0x66   ->   0x70/0x76
+   } else {
+      correction += 0x20;     // 0x60/0x66   ->   0x80/0x86
+   }
+}
 ```
-The Motorola datasheet says the overflow flag (V) is cleared.
+The Motorola and Hitachi datasheets says the overflow flag (V) is cleared.
 
 In practice the overflow flag is updated as follows:
 ```
