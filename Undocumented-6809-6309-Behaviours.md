@@ -11,11 +11,13 @@ The following references were used in the development of the 6809/6309 Bus Proto
 
 This page attempts to clarify the behaviour of particular 6809/6309 instructions where the existing documentation is either unclear, or is inconsistent.
 
-## LIC
+In all cases these behaviours have been validated against original devices, by writing test cases that carefully (sometimes exhaustively) exercised the instruction, then exposed the resultant state by pushing it onto the stack.
+
+## LIC output
 
 In 6309 emulation mode, LIC occurs on the last cycle of the instruction, as per the 6809.
 
-In 6309 native mode, LIC occurs on the first cycle of the instruction, rather like the 6502 Sync does.
+In 6309 native mode, LIC occurs on the first cycle of the instruction, rather like the 6502 Sync output does.
 
 As you can imagine, it gets confusing when switching between modes.
 
