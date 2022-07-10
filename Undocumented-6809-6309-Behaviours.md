@@ -1,3 +1,16 @@
+## Introduction
+
+The following references were used in the development of the 6809/6309 Bus Protocol decoder:
+* [Motorola 6809E datasheet](http://www.bitsavers.org/components/motorola/_dataSheets/6809E.pdf)
+* [Hitachi 6309 datasheet](https://colorcomputerarchive.com/repo/Documents/Microprocessors/HD6309/Hitachi%20HD63x09E%20CMOS%20MPU%20(19xx)(Hitachi).pdf)
+* [MC6809 Cycle-By-Cycle Performance](http://atjs.mbnet.fi/mc6809/Information/6809cyc.txt)
+* [Undocumented 6809 Opcodes](http://dragon32.info/info/undocops.html)
+* [The 6309 Book, by Chris Burke](https://colorcomputerarchive.com/repo/Documents/Books/The%206309%20Book%20(Burke%20&%20Burke).pdf)
+* [Indexed Addressing Mode Post Bytes, an addendum to the book](https://colorcomputerarchive.com/repo/Documents/Microprocessors/HD6309/6309%20Indexed%20Cycle%20Counts.pdf)
+* [HD63B09EP Technical Reference Guide, by Chet Simpson](https://colorcomputerarchive.com/repo/Documents/Microprocessors/HD6309/HD63B09EP%20Technical%20Reference%20Guide.pdf)
+
+This page attempts to clarify the behaviour of particular 6809/6309 instructions where the existing documentation is either unclear, or is inconsistent.
+
 ## LIC
 
 In 6309 emulation mode, LIC occurs on the last cycle of the instruction, as per the 6809.
