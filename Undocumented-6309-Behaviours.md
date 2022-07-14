@@ -1,8 +1,12 @@
 ## Introduction
 
-This page describes the undocumented behavious of the 6309.
+This page attempts to clarify the behaviour of particular 6309 instructions where the existing documentation is either unclear, or is inconsistent. For example, when the overflow (V) or half-carry flag (H) become undefined after an instruction, what actually happens?
 
 There is a similar page covering the 6809 [here](Undocumented-6809-Behaviours).
+
+In all cases these behaviours have been validated against original devices, by writing test cases that carefully (sometimes exhaustively) exercised the instruction, then exposed the resultant state by pushing it onto the stack.
+
+## References
 
 The following 6309 references were used in the development of the 6809/6309 Bus Protocol decoder:
 * [Hitachi 6309 datasheet](https://colorcomputerarchive.com/repo/Documents/Microprocessors/HD6309/Hitachi%20HD63x09E%20CMOS%20MPU%20(19xx)(Hitachi).pdf)
@@ -10,10 +14,6 @@ The following 6309 references were used in the development of the 6809/6309 Bus 
 * [The 6309 Book, by Chris Burke](https://colorcomputerarchive.com/repo/Documents/Books/The%206309%20Book%20(Burke%20&%20Burke).pdf)
 * [Indexed Addressing Mode Post Bytes, an addendum to the book](https://colorcomputerarchive.com/repo/Documents/Microprocessors/HD6309/6309%20Indexed%20Cycle%20Counts.pdf)
 * [HD63B09EP Technical Reference Guide, by Chet Simpson](https://colorcomputerarchive.com/repo/Documents/Microprocessors/HD6309/HD63B09EP%20Technical%20Reference%20Guide.pdf)
-
-This page attempts to clarify the behaviour of particular 6809/6309 instructions where the existing documentation is either unclear, or is inconsistent. For example, when the overflow (V) or half-carry flag (H) become undefined after an instruction, what actually happens?
-
-In all cases these behaviours have been validated against original devices, by writing test cases that carefully (sometimes exhaustively) exercised the instruction, then exposed the resultant state by pushing it onto the stack.
 
 ## Illegal Instruction Trap
 
