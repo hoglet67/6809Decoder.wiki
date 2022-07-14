@@ -74,7 +74,7 @@ Opcodes:
 ```
   0x3B - XANDC #immediate8 (4-cycles)
 ```
-
+cl
 This instruction behaves like a 4-cycle version of ANDC
 
 ### XRES
@@ -179,7 +179,14 @@ Opcodes:
   0x4E - XCLRA
   0x5E - XCLRB
 ```
-This instruction is similar to CLRA/B, except the C flag is unaffected.
+This instruction is similar to CLRA/B, except the C flag is unchanged.
+
+Flags:
+* Z = 1
+* N = 0
+* V = 0
+* all other flags unchanged.
+
 
 ### Store Immediate
 
@@ -393,11 +400,11 @@ The Motorola datasheet states the half-carry flag (H) becomes undefined after th
 
 (Footnote 8 says: Value of half-carry flag is undefined)
 
-In practice, in all these cases the half-carry flag is unaffected by the operation.
+In practice, in all these cases the half-carry flag is unchanged by the operation.
 
 ## Undefined values of the Overflow Flag
 
-The Motorola datasheet states the SEX instruction clears the overflow flag. That is incorrect, the overflow flag is unaffected.
+The Motorola datasheet states the SEX instruction clears the overflow flag. That is incorrect, the overflow flag is unchanged.
 
 The DAA operation perform the decimal adjust by adding a correction factor:
 ```
