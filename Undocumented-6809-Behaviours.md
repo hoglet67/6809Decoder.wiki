@@ -1,10 +1,12 @@
 ## Introduction
 
-This page attempts to clarify the behaviour of particular 6809 instructions where the existing documentation is either unclear, or is inconsistent. For example, when the overflow (V) or half-carry flag (H) become undefined after an instruction, what actually happens? What do each of the undefined opcodes actually do?
+This page attempts to describe the behaviour of all undefined 6809 opcodes.
+
+In addition, it describes the behaviour of flags where the existing documentation is either unclear, or is inconsistent. For example, when the overflow (V) or half-carry flag (H) become undefined after an instruction, what actually happens?
 
 There is a similar page covering the 6309 [here](Undocumented-6309-Behaviours).
 
-In all cases these behaviours have been validated against original devices, by writing test cases that carefully (sometimes exhaustively) exercised the instruction, then exposed the resultant state by pushing it onto the stack.
+These behaviours have been validated against original devices, by writing test cases that carefully (sometimes exhaustively) exercised the instruction, then exposed the resultant state by pushing it onto the stack. The data seen in each bus cycle is then verified against the emulation model in the 6809 Decoder.
 
 ## References
 
@@ -21,7 +23,6 @@ Apologies](http://www.retro.co.za/6809/documents/Byte_6809_Articles.pdf)
 ## Undocumented Base-page Opcodes
 
 The best description of undocumented 6809 opcodes is [Atkinson page 153](https://colorcomputerarchive.com/repo/Documents/Books/Motorola%206809%20and%20Hitachi%206309%20Programming%20Reference%20(Darren%20Atkinson).pdf#page=153)
-
 
 ### XHCF (Halt-and-Catch-Fire)
 
