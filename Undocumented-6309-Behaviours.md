@@ -1,5 +1,9 @@
 ## Introduction
 
+This page describes the undocumented behavious of the 6309.
+
+There is a similar page covering the 6809 [here](Undocumented-6809-Behaviours).
+
 The following 6309 references were used in the development of the 6809/6309 Bus Protocol decoder:
 * [Hitachi 6309 datasheet](https://colorcomputerarchive.com/repo/Documents/Microprocessors/HD6309/Hitachi%20HD63x09E%20CMOS%20MPU%20(19xx)(Hitachi).pdf)
 * [Motorola 6809 and Hitachi 6309 Programmer's Reference, by Darren Atkinson](https://colorcomputerarchive.com/repo/Documents/Books/Motorola%206809%20and%20Hitachi%206309%20Programming%20Reference%20(Darren%20Atkinson).pdf)
