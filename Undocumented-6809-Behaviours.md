@@ -42,7 +42,7 @@ The DAA operation perform the decimal adjust by adding a correction factor:
 ```
 ACCA = ACCA + correction
 ```
-On the 6809 the correction factor is calcuated as expected in all cases, see [Atkinson page 56](https://colorcomputerarchive.com/repo/Documents/Books/Motorola%206809%20and%20Hitachi%206309%20Programming%20Reference%20(Darren%20Atkinson).pdf#page=56) for details:
+The correction factor is calcuated as expected in all cases, see [Atkinson page 56](https://colorcomputerarchive.com/repo/Documents/Books/Motorola%206809%20and%20Hitachi%206309%20Programming%20Reference%20(Darren%20Atkinson).pdf#page=56) for details:
 ```
 int correction = 0x00;
 if (H == 1 || (ACCA & 0x0f) > 0x09) {
@@ -59,3 +59,150 @@ In practice the overflow flag is updated as follows:
 ```
 V = (the C new value) XOR (the new bit 7 of ACCA)
 ```
+## Undocumented Base-page Opcodes
+
+The best description of undocumented 6809 opcodes is [Atkinson page 153](https://colorcomputerarchive.com/repo/Documents/Books/Motorola%206809%20and%20Hitachi%206309%20Programming%20Reference%20(Darren%20Atkinson).pdf#page=153)
+
+### HCF (Halt-and-Catch-Fire)
+
+Opcodes:
+* 0x14 - XHCF
+* 0x15 - XHCF
+* 0xCD - XHCF
+
+After executing this instruction, the processor enters a test mode where the address is incremented by one each cycle, staring at the current program counter value. The mode cannot be interrupted, except by a RESET. 
+
+All three varient of HCF appear identical, and any prefix ignored.
+
+### NEG
+
+Opcodes:
+* 0x01 - NEG direct
+* 0x41 - NEGA
+* 0x51 - NEGB
+* 0x61 - NEG indexed
+* 0x71 - NEG extended
+
+These are exact aliases of the documented NEG instruction,  i.e. bit 0 of the opcode is ignored when decoding NEG.
+
+### XNC
+
+Opcodes:
+* 0x02 - XNC direct
+* 0x42 - XNCA
+* 0x52 - XNCB
+* 0x62 - XNC indexed
+* 0x72 - XNC extended
+
+The XNC instruction behaves like NEG if C=0 or COM if C=1;
+
+### LSR
+
+Opcodes:
+* 0x05 - LSR direct
+* 0x45 - LSRA
+* 0x55 - LSRB
+* 0x65 - LSR indexed
+* 0x75 - LSR extended
+
+These are exact aliases of the documented LSR instruction,  i.e. bit 0 of the opcode is ignored when decoding LSR.
+
+### XDEC
+
+Opcodes:
+* 0x0B - XDEC direct
+* 0x4B - XDECA
+* 0x5B - XDECB
+* 0x6B - XDEC indexed
+* 0x7B - XDEC extended
+
+These are similar to the documented DEC instruction, except that the carry flag is modified.
+
+### CLRA/B
+
+Opcodes:
+* 0x4E - CLRA
+* 0x4E - CLRB
+
+These are exact aliases of the documented CLRA/B instruction,  i.e. bit 0 of the opcode is ignored when decoding CLRA/B.
+
+### Store Immediate
+
+Opcodes:
+* 0x87 - STA #immediate8
+* 0x8F - STB #immediate8
+* 0xC7 - STD #immediate16
+* 0xCF - STU #immediate16
+
+These instructions are only partly functional.
+
+Opcode 0x87 is STA #immediate8 (2 cycles):
+* cycle 1 = read opcode (0x87)
+* cycle 2 = read the 8-bit immediate operand (and discard the value)
+
+Opcode 0x8F is STB #immediate8 (2 cycles):
+* cycle 1 = read opcode (0x8F)
+* cycle 2 = read the 8-bit immediate operand (and discard the value)
+
+Opcode 0xC7 is STX #immediate16 (3 cycles):
+* cycle 1 = read opcode (0xC7)
+* cycle 2 = read MSB of the 16-bit immediate operand (and discard the value)
+* cycle 3 = write LSB of the 16-bit immediate operand with the LSB of the X register
+
+Opcode 0xCF is STU #immediate16 (3 cycles):
+* cycle 1 = read opcode (0xCF)
+* cycle 2 = read MSB of the 16-bit immediate operand (and discard the value)
+* cycle 3 = write LSB of the 16-bit immediate operand with the LSB of the U register
+
+Flags:
+* N = 1
+* Z = 0
+* V = 0
+* everything else unchanged
+
+## Undocumented Page-2 Opcodes
+
+The undocumented Page-2 opcodes generally behave as the unprefixed opcode, with the additional cycle for processing and discarding the 0x10 prefix. There are a few exceptions where the prefix does trigger different behaviour:
+
+Opcode 0x10 0x20 is LBRA relative_16 (Long Branch Always).
+
+Opcode 0x10 0x3E aliases to SWI2 (0x10 0x3F).
+
+Opcode 0x10 0x8F is STY #immediate16 (4 cycles):
+* cycle 1 = read prefix (0x10)
+* cycle 2 = read opcode (0xCF)
+* cycle 3 = read MSB of the 16-bit immediate operand (and discard the value)
+* cycle 4 = write LSB of the 16-bit immediate operand with the LSB of the Y register
+
+Opcode 0x10 0xCF is STS #immediate16 (4 cycles):
+* cycle 1 = read prefix (0x10)
+* cycle 2 = read opcode (0xCF)
+* cycle 3 = read MSB of the 16-bit immediate operand (and discard the value)
+* cycle 4 = write LSB of the 16-bit immediate operand with the LSB of the S register
+
+Opcode 0x10 0xC3 is XADDD #immediate16.
+
+Opcode 0x10 0xD3 is XADDD direct.
+
+Opcode 0x10 0xE3 is XADDD indirect.
+
+Opcode 0x10 0xF3 is XADDD extended.
+
+XADDD behaves the same as unprefixed ADDD instruction, except that the result is not written back to D. It could also be thought of as a CMPD where the ALU is set to ADD16 rather than SUB16.
+
+## Undocumented Page-3 Opcodes
+
+The undocumented Page-3 opcodes generally behave as the unprefixed opcode, with the additional cycle for processing and discarding the 0x11 prefix. There are a few exceptions where the prefix does trigger different behaviour:
+
+Opcode 0x11 0x3E is XFIRQ. This instruction behaves the same as the unprefixed XRES, except it take an additional cycle, and uses the FIRQ vector):
+
+Opcode 0x11 0xC3 is XADDU #immediate16.
+
+Opcode 0x11 0xD3 is XADDU direct.
+
+Opcode 0x11 0xE3 is XADDU indirect.
+
+Opcode 0x11 0xF3 is XADDU extended.
+
+XADDU performs a 16-bit add of the operand with (U | 0xFF00), and sets the Z,N,C,V flags in an identical manner to ADDD. The result is, however, not written back to U.
+
