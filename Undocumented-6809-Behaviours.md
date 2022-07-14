@@ -70,7 +70,7 @@ This instruction behaves like a 4-cycle version of ANDC
 
 Opcodes:
 ```
-  0x3E - XRESET (19 cycles)
+  0x3E - XRES (19 cycles)
 ```
 
 This instruction is similar to SWI (0x3F), except the RESET vector (0xFFFE/F) is used to determine the next PC value, and it does not correctly set the E flag in the saved machine state.
@@ -174,10 +174,10 @@ This instruction is similar to CLRA/B, except the C flag is unaffected.
 
 Opcodes:
 ```
-  0x87 - STA #immediate8
-  0xC8 - STB #immediate8
-  0x8F - STX #immediate16
-  0xCF - STU #immediate16
+  0x87 - XSTA #immediate8
+  0xC8 - XSTB #immediate8
+  0x8F - XSTX #immediate16
+  0xCF - XSTU #immediate16
 ```
 
 These instructions are only partly functional.
@@ -188,26 +188,26 @@ Flags:
 * V = 0
 * all other flags unchanged
 
-Bus cycles (STA):
+Bus cycles (XSTA):
 ```
   cycle 1 = read opcode (0x87)
   cycle 2 = read the 8-bit immediate operand (and discard the value)
 ```
 
-Bus cycles (STB):
+Bus cycles (XSTB):
 ```
   cycle 1 = read opcode (0xC7)
   cycle 2 = read the 8-bit immediate operand (and discard the value)
 ```
 
-Bus cycles (STX):
+Bus cycles (XSTX):
 ```
   cycle 1 = read opcode (0x8F)
   cycle 2 = read MSB of the 16-bit immediate operand (and discard the value)
   cycle 3 = write LSB of the 16-bit immediate operand with the LSB of the X register
 ```
 
-Bus cycles (STU):
+Bus cycles (XSTU):
 ```
   cycle 1 = read opcode (0xCF)
   cycle 2 = read MSB of the 16-bit immediate operand (and discard the value)
@@ -231,7 +231,7 @@ This instruction is the same as LBRA (0x16), except it take 4 cycles rather than
 
 Opcodes:
 ```
-  0x10 0x3E (20 cycles)
+  0x10 0x3E - XSWI2 (20 cycles)
 ```
 
 This instruction is similar to SWI2 (0x10 0x3F), except it does not correctly set the E flag in the saved machine state.
@@ -318,7 +318,7 @@ The undocumented Page-3 opcodes generally behave as the unprefixed opcode, with 
 
 Opcodes:
 ```
-  0x11 0x3E - FIRQ (20 cycles)
+  0x11 0x3E - XFIRQ (20 cycles)
 ```
 
 This instruction is simular to the unprefixed XRES (0x3E), except it take an additional cycle and uses the FIRQ vector.
@@ -356,10 +356,10 @@ Bus cycles:
 
 Opcodes:
 ```
-  0x11 0xC3 is XADDU #immediate16.
-  0x11 0xD3 is XADDU direct.
-  0x11 0xE3 is XADDU indirect.
-  0x11 0xF3 is XADDU extended.
+  0x11 0xC3 - XADDU #immediate16
+  0x11 0xD3 - XADDU direct
+  0x11 0xE3 - XADDU indirect
+  0x11 0xF3 - XADDU extended
 ```
 
 XADDU performs a 16-bit addition of the operand with (U | 0xFF00), and sets the Z,N,C,V flags in an identical manner to ADDD. The result is, however, not written back to U.
