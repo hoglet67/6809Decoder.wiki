@@ -11,6 +11,17 @@ This page attempts to clarify the behaviour of particular 6809/6309 instructions
 
 In all cases these behaviours have been validated against original devices, by writing test cases that carefully (sometimes exhaustively) exercised the instruction, then exposed the resultant state by pushing it onto the stack.
 
+## Illegal Instruction Trap
+
+The following things trigger illegal instruction trap (through vector 0xFFF0)
+* All undefined opcodes (of which there are 330)
+* The following undefined index postbytes (0x92, 0xB2, 0xBF, 0xD2, 0xDF, 0xF2, 0xFF)
+* TFM with an illegal source or destination register (only D, X, Y, U, S are legal)
+
+The following things do not trigger illegal instruction trap:
+* The directbit addressing mode with the register bits=11 (this appears to select the zero register)
+* Writing back to the zero register with EXN, TFR or a directbit instruction (no write occurs)
+
 ## LIC output
 
 In 6309 emulation mode, LIC occurs on the last cycle of the instruction, as per the 6809.
@@ -235,20 +246,5 @@ C = bit 0 of the magnitude of the quotient
 The TFM instruction can be interrupted, and will be restarted after the RTI returns control to it.
 
 The interruption happens after the [R0] read, but before the [R1] write. When restarted, the [R0] read happens a second time. This means that TFM cannot safely be used to read blocks of data from a I/O register, but can be safely used to write block of data to a I/O register.
-
-## Traps
-
-The following things cause illegal instruction trap on the 6309 (through vector 0xFFF0)
-* All undefined opcodes (of which there are 330)
-* The following undefined index postbytes (0x92, 0xB2, 0xBF, 0xD2, 0xDF, 0xF2, 0xFF)
-* TFM with an illegal source or destination register (only D, X, Y, U, S are legal)
-
-The following things do not cause illegal instruction traps on the 6309:
-* The directbit addressing mode with the register bits=11 (this appears to select the zero register)
-* Writing back to the zero register with EXN, TFR or a directbit instruction (no write occurs)
-
-
-
-
 
 
