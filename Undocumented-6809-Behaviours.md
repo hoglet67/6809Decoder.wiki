@@ -63,16 +63,76 @@ V = (the C new value) XOR (the new bit 7 of ACCA)
 
 The best description of undocumented 6809 opcodes is [Atkinson page 153](https://colorcomputerarchive.com/repo/Documents/Books/Motorola%206809%20and%20Hitachi%206309%20Programming%20Reference%20(Darren%20Atkinson).pdf#page=153)
 
-### HCF (Halt-and-Catch-Fire)
+
+### XHCF (Halt-and-Catch-Fire)
 
 Opcodes:
-* 0x14 - XHCF
-* 0x15 - XHCF
-* 0xCD - XHCF
+* 0x14 - XHCF (runs until RESET)
+* 0x15 - XHCF (runs until RESET)
+* 0xCD - XHCF (runs until RESET)
 
 After executing this instruction, the processor enters a test mode where the address is incremented by one each cycle, staring at the current program counter value. The mode cannot be interrupted, except by a RESET. 
 
 All three varient of HCF appear identical, and any prefix ignored.
+
+### X18
+
+Opcodes:
+* 0x18 - X18 (3 cycles)
+
+Flags:
+* H = I
+* Z = V
+* all other flags cleared
+
+### XNOP
+
+Opcodes:
+* 0x1B - XNOP (2 cycles)
+
+This instruction behaves the same as NOP (0x12)
+
+### XANDC
+
+Opcodes:
+* 0x3B - XANDC #immediate8 (4-cycles)
+
+This instruction behaves like a 4-cycle version of ANDC
+
+### XRES
+
+Opcode:
+* 0x3E - XRESET (19 cycles)
+
+This instruction is similar to SWI, except the RESET vector (0xFFFE/F) is used to determine the next PC value.
+
+Flags:
+* F = 1
+* I = 1
+* all other flags unchanged
+
+Note: unlike SWI, this instruction does not set E in the flags in the pushed machine state to indicate the entire machine state has been saved.
+
+Bus cycles:
+* cycle 1 - read opcode (0x3E)
+* cycle 2 - read PC + 1
+* cycle 3 - dead cycle
+* cycle 4 - write PCL to system stack
+* cycle 5 - write PCH to system stack
+* cycle 6 - write UL to system stack
+* cycle 7 - write UH to system stack
+* cycle 8 - write YL to system stack
+* cycle 9 - write YH to system stack
+* cycle 10 - write XL to system stack
+* cycle 11 - write XH to system stack
+* cycle 12 - write DP to system stack
+* cycle 13 - write ACCA to system stack
+* cycle 14 - write ACCB to system stack
+* cycle 15 - write CC to system stack (note: E is not explicitely)
+* cycle 16 - dead cycle
+* cycle 17 - read 0xFFFE
+* cycle 18 - read 0xFFFF
+* cycle 19 - dead cycle
 
 ### NEG
 
