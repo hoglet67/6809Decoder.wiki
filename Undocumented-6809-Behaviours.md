@@ -25,19 +25,22 @@ The best description of undocumented 6809 opcodes is [Atkinson page 153](https:/
 
 ### XHCF (Halt-and-Catch-Fire)
 
+```
 Opcodes:
-* 0x14 - XHCF (runs until RESET)
-* 0x15 - XHCF (runs until RESET)
-* 0xCD - XHCF (runs until RESET)
+  0x14 - XHCF (runs until RESET)
+  0x15 - XHCF (runs until RESET)
+  0xCD - XHCF (runs until RESET)
+```
+After executing this instruction, the processor enters a test mode where the address is incremented by one each cycle, starting at the current program counter value. The mode cannot be interrupted, except by a RESET. 
 
-After executing this instruction, the processor enters a test mode where the address is incremented by one each cycle, staring at the current program counter value. The mode cannot be interrupted, except by a RESET. 
-
-All three varient of HCF appear identical, and any prefix ignored.
+All three varient of HCF appear identical, and any prefixes are ignored.
 
 ### X18
 
 Opcodes:
 * 0x18 - X18 (3 cycles)
+
+This instuction just updates the flags.
 
 Flags:
 * H = I
