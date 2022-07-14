@@ -25,8 +25,8 @@ The best description of undocumented 6809 opcodes is [Atkinson page 153](https:/
 
 ### XHCF (Halt-and-Catch-Fire)
 
-```
 Opcodes:
+```
   0x14 - XHCF (runs until RESET)
   0x15 - XHCF (runs until RESET)
   0xCD - XHCF (runs until RESET)
@@ -38,9 +38,10 @@ All three varient of HCF appear identical, and any prefixes are ignored.
 ### X18
 
 Opcodes:
-* 0x18 - X18 (3 cycles)
-
-This instuction just updates the flags.
+```
+  0x18 - X18 (3 cycles)
+```
+This instruction just updates the flags.
 
 Flags:
 * H = I
@@ -50,21 +51,27 @@ Flags:
 ### XNOP
 
 Opcodes:
-* 0x1B - XNOP (2 cycles)
+```
+  0x1B - XNOP (2 cycles)
+```
 
 This instruction behaves the same as NOP (0x12)
 
 ### XANDC
 
 Opcodes:
-* 0x3B - XANDC #immediate8 (4-cycles)
+```
+  0x3B - XANDC #immediate8 (4-cycles)
+```
 
 This instruction behaves like a 4-cycle version of ANDC
 
 ### XRES
 
-Opcode:
-* 0x3E - XRESET (19 cycles)
+Opcodes:
+```
+  0x3E - XRESET (19 cycles)
+```
 
 This instruction is similar to SWI (0x3F), except the RESET vector (0xFFFE/F) is used to determine the next PC value, and it does not correctly set the E flag in the saved machine state.
 
@@ -74,85 +81,104 @@ Flags:
 Note: unlike a hardware RESET, the F and I flags are not set.
 
 Bus cycles:
-* cycle 1 - read opcode (0x3E)
-* cycle 2 - read PC + 1
-* cycle 3 - dead cycle
-* cycle 4 - write PCL to system stack
-* cycle 5 - write PCH to system stack
-* cycle 6 - write UL to system stack
-* cycle 7 - write UH to system stack
-* cycle 8 - write YL to system stack
-* cycle 9 - write YH to system stack
-* cycle 10 - write XL to system stack
-* cycle 11 - write XH to system stack
-* cycle 12 - write DP to system stack
-* cycle 13 - write ACCA to system stack
-* cycle 14 - write ACCB to system stack
-* cycle 15 - write CC to system stack (note: E is not explicitely)
-* cycle 16 - dead cycle
-* cycle 17 - read 0xFFFE
-* cycle 18 - read 0xFFFF
-* cycle 19 - dead cycle
+```
+  cycle  1 - read opcode (0x3E)
+  cycle  2 - read PC + 1
+  cycle  3 - dead cycle
+  cycle  4 - write PCL to system stack
+  cycle  5 - write PCH to system stack
+  cycle  6 - write UL to system stack
+  cycle  7 - write UH to system stack
+  cycle  8 - write YL to system stack
+  cycle  9 - write YH to system stack
+  cycle 10 - write XL to system stack
+  cycle 11 - write XH to system stack
+  cycle 12 - write DP to system stack
+  cycle 13 - write ACCA to system stack
+  cycle 14 - write ACCB to system stack
+  cycle 15 - write CC to system stack (note: E is not explicitely)
+  cycle 16 - dead cycle
+  cycle 17 - read 0xFFFE
+  cycle 18 - read 0xFFFF
+  cycle 19 - dead cycle
+```
 
 ### NEG
 
 Opcodes:
-* 0x01 - NEG direct
-* 0x41 - NEGA
-* 0x51 - NEGB
-* 0x61 - NEG indexed
-* 0x71 - NEG extended
+```
+  0x01 - NEG direct
+  0x41 - NEGA
+  0x51 - NEGB
+  0x61 - NEG indexed
+  0x71 - NEG extended
+```
 
 These are exact aliases of the documented NEG instruction,  i.e. bit 0 of the opcode is ignored when decoding NEG.
 
 ### XNC
 
 Opcodes:
-* 0x02 - XNC direct
-* 0x42 - XNCA
-* 0x52 - XNCB
-* 0x62 - XNC indexed
-* 0x72 - XNC extended
+```
+  0x02 - XNC direct
+  0x42 - XNCA
+  0x52 - XNCB
+  0x62 - XNC indexed
+  0x72 - XNC extended
+```
 
-The XNC instruction behaves like NEG if C=0 or COM if C=1;
+This instruction behaves like NEG if C=0 or COM if C=1;
 
 ### LSR
 
 Opcodes:
-* 0x05 - LSR direct
-* 0x45 - LSRA
-* 0x55 - LSRB
-* 0x65 - LSR indexed
-* 0x75 - LSR extended
+```
+  0x05 - LSR direct
+  0x45 - LSRA
+  0x55 - LSRB
+  0x65 - LSR indexed
+  0x75 - LSR extended
+```
 
 These are exact aliases of the documented LSR instruction,  i.e. bit 0 of the opcode is ignored when decoding LSR.
 
 ### XDEC
 
 Opcodes:
-* 0x0B - XDEC direct
-* 0x4B - XDECA
-* 0x5B - XDECB
-* 0x6B - XDEC indexed
-* 0x7B - XDEC extended
+```
+  0x0B - XDEC direct
+  0x4B - XDECA
+  0x5B - XDECB
+  0x6B - XDEC indexed
+  0x7B - XDEC extended
+```
 
-These are similar to the documented DEC instruction, except that the carry flag is modified.
+This instruction is similar to DEC instruction, except that the carry flag is modified.
 
-### CLRA/B
+Flags:
+* Z - set if the result is zero, otherwise cleared
+* N - set if the result is negative, otherwise cleared 
+* C - cleared if the operand is zero, otherwise set
+* all other flags unchanged
+
+### XCLRA/B
 
 Opcodes:
-* 0x4E - CLRA
-* 0x4E - CLRB
-
-These are exact aliases of the documented CLRA/B instruction,  i.e. bit 0 of the opcode is ignored when decoding CLRA/B.
+```
+  0x4E - XCLRA
+  0x5E - XCLRB
+```
+This instruction is similar to CLRA/B, except the C flag is unaffected.
 
 ### Store Immediate
 
 Opcodes:
-* 0x87 - STA #immediate8
-* 0xC8 - STB #immediate8
-* 0x8F - STX #immediate16
-* 0xCF - STU #immediate16
+```
+  0x87 - STA #immediate8
+  0xC8 - STB #immediate8
+  0x8F - STX #immediate16
+  0xCF - STU #immediate16
+```
 
 These instructions are only partly functional.
 
@@ -163,22 +189,30 @@ Flags:
 * all other flags unchanged
 
 Bus cycles (STA):
-* cycle 1 = read opcode (0x87)
-* cycle 2 = read the 8-bit immediate operand (and discard the value)
+```
+  cycle 1 = read opcode (0x87)
+  cycle 2 = read the 8-bit immediate operand (and discard the value)
+```
 
 Bus cycles (STB):
-* cycle 1 = read opcode (0xC7)
-* cycle 2 = read the 8-bit immediate operand (and discard the value)
+```
+  cycle 1 = read opcode (0xC7)
+  cycle 2 = read the 8-bit immediate operand (and discard the value)
+```
 
 Bus cycles (STX):
-* cycle 1 = read opcode (0x8F)
-* cycle 2 = read MSB of the 16-bit immediate operand (and discard the value)
-* cycle 3 = write LSB of the 16-bit immediate operand with the LSB of the X register
+```
+  cycle 1 = read opcode (0x8F)
+  cycle 2 = read MSB of the 16-bit immediate operand (and discard the value)
+  cycle 3 = write LSB of the 16-bit immediate operand with the LSB of the X register
+```
 
 Bus cycles (STU):
-* cycle 1 = read opcode (0xCF)
-* cycle 2 = read MSB of the 16-bit immediate operand (and discard the value)
-* cycle 3 = write LSB of the 16-bit immediate operand with the LSB of the U register
+```
+  cycle 1 = read opcode (0xCF)
+  cycle 2 = read MSB of the 16-bit immediate operand (and discard the value)
+  cycle 3 = write LSB of the 16-bit immediate operand with the LSB of the U register
+```
 
 ## Undocumented Page-2 Opcodes
 
@@ -187,44 +221,52 @@ The undocumented Page-2 opcodes generally behave as the unprefixed opcode, with 
 ### XLBRA Long Branch Always
 
 Opcodes:
-* 0x10 0x20 - XLBRA relative16 (5 cycles)
+```
+  0x10 0x20 - XLBRA relative16 (5 cycles)
+```
 
 This instruction is the same as LBRA (0x16), except it take 4 cycles rather than 4 cycles.
 
 ### XSWI2
 
 Opcodes:
-* 0x10 0x3E (20 cycles)
+```
+  0x10 0x3E (20 cycles)
+```
 
 This instruction is similar to SWI2 (0x10 0x3F), except it does not correctly set the E flag in the saved machine state.
 
 Bus cycles:
-* cycle 1 - read prefix (0x10)
-* cycle 2 - read opcode (0x3E)
-* cycle 3 - read PC + 1
-* cycle 4 - dead cycle
-* cycle 5 - write PCL to system stack
-* cycle 6 - write PCH to system stack
-* cycle 7 - write UL to system stack
-* cycle 8 - write UH to system stack
-* cycle 9 - write YL to system stack
-* cycle 10 - write YH to system stack
-* cycle 11 - write XL to system stack
-* cycle 12 - write XH to system stack
-* cycle 13 - write DP to system stack
-* cycle 14 - write ACCA to system stack
-* cycle 15 - write ACCB to system stack
-* cycle 16 - write CC to system stack (note: E is not set explicitely)
-* cycle 17 - dead cycle
-* cycle 18 - read 0xFFF4
-* cycle 19 - read 0xFFF5
-* cycle 20 - dead cycle
+```
+  cycle  1 - read prefix (0x10)
+  cycle  2 - read opcode (0x3E)
+  cycle  3 - read PC + 1
+  cycle  4 - dead cycle
+  cycle  5 - write PCL to system stack
+  cycle  6 - write PCH to system stack
+  cycle  7 - write UL to system stack
+  cycle  8 - write UH to system stack
+  cycle  9 - write YL to system stack
+  cycle 10 - write YH to system stack
+  cycle 11 - write XL to system stack
+  cycle 12 - write XH to system stack
+  cycle 13 - write DP to system stack
+  cycle 14 - write ACCA to system stack
+  cycle 15 - write ACCB to system stack
+  cycle 16 - write CC to system stack (note: E is not set explicitely)
+  cycle 17 - dead cycle
+  cycle 18 - read 0xFFF4
+  cycle 19 - read 0xFFF5
+  cycle 20 - dead cycle
+```
 
 ## Store Immediate
 
 Opcodes:
-* 0x10 0x8F - XSTY #immediate16
-* 0x10 0xCF - XSTS #immediate16
+```
+  0x10 0x8F - XSTY #immediate16
+  0x10 0xCF - XSTS #immediate16
+```
 
 These instructions are only partly functional; the lower 8 bits of the register is written to the lower 8 bits of the immediate operand.
 
@@ -235,24 +277,30 @@ Flags:
 * all other flags unchanged
 
 Bus cycles (XSTY):
-* cycle 1 = read prefix (0x10)
-* cycle 2 = read opcode (0x8F)
-* cycle 3 = read MSB of the 16-bit immediate operand (and discard the value)
-* cycle 4 = write LSB of the 16-bit immediate operand with the LSB of the Y register
+```
+  cycle 1 = read prefix (0x10)
+  cycle 2 = read opcode (0x8F)
+  cycle 3 = read MSB of the 16-bit immediate operand (and discard the value)
+  cycle 4 = write LSB of the 16-bit immediate operand with the LSB of the Y register
+```
 
 Bus cycles: (XSTS):
-* cycle 1 = read prefix (0x10)
-* cycle 2 = read opcode (0xCF)
-* cycle 3 = read MSB of the 16-bit immediate operand (and discard the value)
-* cycle 4 = write LSB of the 16-bit immediate operand with the LSB of the S register
+```
+  cycle 1 = read prefix (0x10)
+  cycle 2 = read opcode (0xCF)
+  cycle 3 = read MSB of the 16-bit immediate operand (and discard the value)
+  cycle 4 = write LSB of the 16-bit immediate operand with the LSB of the S register
+```
 
 ### XADD
 
 Opcodes:
-*0x10 0xC3 - XADDD #immediate16.
-*0x10 0xD3 - XADDD direct.
-*0x10 0xE3 - XADDD indirect.
-*0x10 0xF3 - XADDD extended.
+```
+  0x10 0xC3 - XADDD #immediate16.
+  0x10 0xD3 - XADDD direct.
+  0x10 0xE3 - XADDD indirect.
+  0x10 0xF3 - XADDD extended.
+```
 
 XADDD performs a 16-bit addition of the operand with D, and sets the Z,N,C,V flags in an identical manner to ADDD. The result is, however, not written back to U. So it's not idendical to ADDD. It could also be thought of as a CMPD where the ALU is set to ADD16 rather than SUB16.
 
@@ -269,7 +317,9 @@ The undocumented Page-3 opcodes generally behave as the unprefixed opcode, with 
 ### XFIRQ
 
 Opcodes:
-* 0x11 0x3E - FIRQ (20 cycles)
+```
+  0x11 0x3E - FIRQ (20 cycles)
+```
 
 This instruction is simular to the unprefixed XRES (0x3E), except it take an additional cycle and uses the FIRQ vector.
 
@@ -279,35 +329,38 @@ Flags:
 Note: unlike a hardware FIRQ, the F and I flags are not set, and the full machine state is pushed.
 
 Bus cycles:
-* cycle 1 - read prefix (0x11)
-* cycle 2 - read opcode (0x3E)
-* cycle 3 - read PC + 1
-* cycle 4 - dead cycle
-* cycle 5 - write PCL to system stack
-* cycle 6 - write PCH to system stack
-* cycle 7 - write UL to system stack
-* cycle 8 - write UH to system stack
-* cycle 9 - write YL to system stack
-* cycle 10 - write YH to system stack
-* cycle 11 - write XL to system stack
-* cycle 12 - write XH to system stack
-* cycle 13 - write DP to system stack
-* cycle 14 - write ACCA to system stack
-* cycle 15 - write ACCB to system stack
-* cycle 16 - write CC to system stack (note: E is not set explicitely)
-* cycle 17 - dead cycle
-* cycle 18 - read 0xFFF6
-* cycle 19 - read 0xFFF7
-* cycle 20 - dead cycle
-
+```
+  cycle  1 - read prefix (0x11)
+  cycle  2 - read opcode (0x3E)
+  cycle  3 - read PC + 1
+  cycle  4 - dead cycle
+  cycle  5 - write PCL to system stack
+  cycle  6 - write PCH to system stack
+  cycle  7 - write UL to system stack
+  cycle  8 - write UH to system stack
+  cycle  9 - write YL to system stack
+  cycle 10 - write YH to system stack
+  cycle 11 - write XL to system stack
+  cycle 12 - write XH to system stack
+  cycle 13 - write DP to system stack
+  cycle 14 - write ACCA to system stack
+  cycle 15 - write ACCB to system stack
+  cycle 16 - write CC to system stack (note: E is not set explicitely)
+  cycle 17 - dead cycle
+  cycle 18 - read 0xFFF6
+  cycle 19 - read 0xFFF7
+  cycle 20 - dead cycle
+```
 
 ### XADDU
 
 Opcodes:
-* 0x11 0xC3 is XADDU #immediate16.
-* 0x11 0xD3 is XADDU direct.
-* 0x11 0xE3 is XADDU indirect.
-* 0x11 0xF3 is XADDU extended.
+```
+  0x11 0xC3 is XADDU #immediate16.
+  0x11 0xD3 is XADDU direct.
+  0x11 0xE3 is XADDU indirect.
+  0x11 0xF3 is XADDU extended.
+```
 
 XADDU performs a 16-bit addition of the operand with (U | 0xFF00), and sets the Z,N,C,V flags in an identical manner to ADDD. The result is, however, not written back to U.
 
@@ -320,12 +373,12 @@ Flags:
 ## Undefined values of the Half-Carry Flag
 
 The Motorola datasheet states the half-carry flag (H) becomes undefined after the following operations:
-- ASLA/ASLB/ASL
-- ASRA/ASRB/ASR
-- CMPA/CMPB
-- NEGA/NEGB/NEG
-- SBCA/SBCB
-- SUBA/SUBB
+* ASLA/ASLB/ASL
+* ASRA/ASRB/ASR
+* CMPA/CMPB
+* NEGA/NEGB/NEG
+* SBCA/SBCB
+* SUBA/SUBB
 
 (Footnote 8 says: Value of half-carry flag is undefined)
 
