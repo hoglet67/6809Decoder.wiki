@@ -1,3 +1,19 @@
+## Contents
+
+* [Introduction](#introduction)
+* [References](#references)
+* [Illegal Instruction Trap](#illegal-instruction-trap)
+* [LIC Differences](#lic-differences)
+* [Half-Carry Flag](#half-carry-flag)
+* [DAA](#daa)
+* [DIVD](#divd)
+* [DIVQ](#divq)
+* [LDQ](#ldq)
+* [MULD](#muld)
+* [TFM](#ftm)
+
+## References
+
 ## Introduction
 
 This page attempts to clarify the behaviour of particular 6309 instructions where the existing documentation is either unclear, or is inconsistent. For example, when the overflow (V) or half-carry flag (H) become undefined after an instruction, what actually happens?
@@ -26,7 +42,7 @@ The following things do not trigger illegal instruction trap:
 * The directbit addressing mode with the register bits=11 (this appears to select the zero register)
 * Writing back to the zero register with EXN, TFR or a directbit instruction (no write occurs)
 
-## LIC output
+## LIC Differences
 
 In 6309 emulation mode, LIC occurs on the last cycle of the instruction, as per the 6809.
 
@@ -244,11 +260,40 @@ N = 0
 V = 1
 C = bit 0 of the magnitude of the quotient
 ```
+## LDQ
+
+Some documentation (e.g. Atkinson page 94) states that V is cleared by LDQ. This does not appear to be the case; V is unchanged by LDQ.
+
+## MULD
+
+The cycle count of MULD is more complex that has previously been documented:
+
+Start with the base value for the addressing mode, for example for direct addressing mode:
+```
+MULD <direct> (in native mode) = 29 cycles
+MULD <direct> (in emulation mode mode) = 30 cycles
+```
+If either or both of the operands are negative, add two cycles.
+
+There is also a bug in MULD where the Z flag is set based only on bits 31..16 of the result in Q (i.e. the part in A/B)
+
+## SYNC
+
+There appears to be a bug with SYNC in native mode. If the preceeding instruction executes in a single cycle, then it seems any flag changes are not reliably saved.
+
+Here are some example traces from the 6809 Decoder:
+```
+TODO: Add Traces
+```
 
 ## TFM
 
 The TFM instruction can be interrupted, and will be restarted after the RTI returns control to it.
 
 The interruption happens after the [R0] read, but before the [R1] write. When restarted, the [R0] read happens a second time. This means that TFM cannot safely be used to read blocks of data from a I/O register, but can be safely used to write block of data to a I/O register.
+
+If TFM completes normally, then Z is set.
+
+If TFM completes abnormally (because it is interrupted or throws an illegal instruction exception due to a illegal register), then Z is cleared.
 
 
