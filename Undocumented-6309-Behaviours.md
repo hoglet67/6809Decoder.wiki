@@ -284,7 +284,65 @@ There appears to be a bug with SYNC in native mode. If the preceeding instructio
 
 Here are some example traces from the 6809 Decoder:
 ```
-TODO: Add Traces
+7E14 : F7 86 82       : STB   $8682          :   4 : A=00 B=BF E=C9 F=C0 X=C9D0 Y=DF56 U=C0E7 S=0205 DP=CA T=4567 E=1 F=1 H=0 I=1 N=1 Z=0 V=0 C=0 DZ=0 IL=1 FM=0 NM=1
+7E17 : 57             : ASRB                 :   1 : A=00 B=DF E=C9 F=C0 X=C9D0 Y=DF56 U=C0E7 S=0205 DP=CA T=4567 E=1 F=1 H=0 I=1 N=1 Z=0 V=0 C=1 DZ=0 IL=1 FM=0 NM=1
+7E18 : 13             : SYNC                 :32633 : A=00 B=DF E=C9 F=C0 X=C9D0 Y=DF56 U=C0E7 S=0205 DP=CA T=4567 E=1 F=1 H=0 I=1 N=1 Z=0 V=0 C=1 DZ=0 IL=1 FM=0 NM=1
+7E19 :                : INTERRUPT !!         :  22 : A=00 B=DF E=C9 F=C0 X=C9D0 Y=DF56 U=C0E7 S=01F7 DP=CA T=4567 E=1 F=1 H=0 I=1 N=0 Z=0 V=0 C=1 DZ=0 IL=1 FM=0 NM=1 : Prediction failed for: N
+--
+7E76 : A1 CC 34       : CMPA  $34,PCR        :   5 : A=54 B=6B E=E0 F=F3 X=0000 Y=0000 U=4CC7 S=0200 DP=6A T=0000 E=0 F=0 H=0 I=0 N=1 Z=0 V=1 C=1 DZ=0 IL=1 FM=0 NM=1
+7E79 : 47             : ASRA                 :   1 : A=2A B=6B E=E0 F=F3 X=0000 Y=0000 U=4CC7 S=0200 DP=6A T=0000 E=0 F=0 H=0 I=0 N=0 Z=0 V=1 C=0 DZ=0 IL=1 FM=0 NM=1
+7E7A : 13             : SYNC                 :32120 : A=2A B=6B E=E0 F=F3 X=0000 Y=0000 U=4CC7 S=0200 DP=6A T=0000 E=0 F=0 H=0 I=0 N=0 Z=0 V=1 C=0 DZ=0 IL=1 FM=0 NM=1
+7E7B :                : INTERRUPT !!         :  22 : A=2A B=6B E=E0 F=F3 X=0000 Y=0000 U=4CC7 S=01F2 DP=6A T=0000 E=1 F=1 H=0 I=1 N=0 Z=0 V=1 C=1 DZ=0 IL=1 FM=0 NM=1 : Prediction failed for: C
+--
+7E2B : EC 69          : LDD   $09,S          :   6 : A=F4 B=0A E=95 F=72 X=7E80 Y=3496 U=7DFE S=0200 DP=00 T=7CFF E=1 F=1 H=0 I=1 N=1 Z=0 V=0 C=1 DZ=0 IL=1 FM=0 NM=1
+7E2D : 44             : LSRA                 :   1 : A=7A B=0A E=95 F=72 X=7E80 Y=3496 U=7DFE S=0200 DP=00 T=7CFF E=1 F=1 H=0 I=1 N=0 Z=0 V=0 C=0 DZ=0 IL=1 FM=0 NM=1
+7E2E : 13             : SYNC                 :32457 : A=7A B=0A E=95 F=72 X=7E80 Y=3496 U=7DFE S=0200 DP=00 T=7CFF E=1 F=1 H=0 I=1 N=0 Z=0 V=0 C=0 DZ=0 IL=1 FM=0 NM=1
+7E2F :                : INTERRUPT !!         :  22 : A=7A B=0A E=95 F=72 X=7E80 Y=3496 U=7DFE S=01F2 DP=00 T=7CFF E=1 F=1 H=0 I=1 N=0 Z=0 V=0 C=1 DZ=0 IL=1 FM=0 NM=1 : Prediction failed for: C
+--
+7E03 : E7 C3          : STB   ,--U           :   6 : A=0E B=00 E=00 F=00 X=7E80 Y=0000 U=FFFE S=0200 DP=00 T=0209 E=1 F=1 H=0 I=1 N=0 Z=1 V=0 C=0 DZ=0 IL=1 FM=0 NM=1
+7E05 : 1D             : SEX                  :   1 : A=00 B=00 E=00 F=00 X=7E80 Y=0000 U=FFFE S=0200 DP=00 T=0209 E=1 F=1 H=0 I=1 N=0 Z=1 V=0 C=0 DZ=0 IL=1 FM=0 NM=1
+7E06 : 13             : SYNC                 :32662 : A=00 B=00 E=00 F=00 X=7E80 Y=0000 U=FFFE S=0200 DP=00 T=0209 E=1 F=1 H=0 I=1 N=0 Z=1 V=0 C=0 DZ=0 IL=1 FM=0 NM=1
+7E07 :                : INTERRUPT !!         :  22 : A=00 B=00 E=00 F=00 X=7E80 Y=0000 U=FFFE S=01F2 DP=00 T=0209 E=1 F=1 H=0 I=1 N=0 Z=0 V=0 C=0 DZ=0 IL=1 FM=0 NM=1 : Prediction failed for: Z
+--
+7E22 : 91 44          : CMPA  $44            :   3 : A=00 B=B9 E=A6 F=84 X=7E80 Y=8481 U=3A2B S=0200 DP=8B T=0000 E=1 F=1 H=0 I=1 N=1 Z=0 V=0 C=1 DZ=0 IL=1 FM=0 NM=1
+7E24 : 4D             : TSTA                 :   1 : A=00 B=B9 E=A6 F=84 X=7E80 Y=8481 U=3A2B S=0200 DP=8B T=0000 E=1 F=1 H=0 I=1 N=0 Z=1 V=0 C=1 DZ=0 IL=1 FM=0 NM=1
+7E25 : 13             : SYNC                 :32475 : A=00 B=B9 E=A6 F=84 X=7E80 Y=8481 U=3A2B S=0200 DP=8B T=0000 E=1 F=1 H=0 I=1 N=0 Z=1 V=0 C=1 DZ=0 IL=1 FM=0 NM=1
+7E26 :                : INTERRUPT !!         :  22 : A=00 B=B9 E=A6 F=84 X=7E80 Y=8481 U=3A2B S=01F2 DP=8B T=0000 E=1 F=1 H=0 I=1 N=0 Z=0 V=0 C=1 DZ=0 IL=1 FM=0 NM=1 : Prediction failed for: Z
+--
+7E0E : A5 FC 13       : BITA  [$13,PCR]      :   8 : A=C0 B=77 E=C0 F=D8 X=7E80 Y=DC81 U=10FC S=0200 DP=00 T=DC81 E=1 F=1 H=0 I=1 N=0 Z=1 V=0 C=0 DZ=0 IL=1 FM=0 NM=1
+7E11 : 58             : ASLB                 :   1 : A=C0 B=EE E=C0 F=D8 X=7E80 Y=DC81 U=10FC S=0200 DP=00 T=DC81 E=1 F=1 H=0 I=1 N=1 Z=0 V=1 C=0 DZ=0 IL=1 FM=0 NM=1
+7E12 : 13             : SYNC                 :32593 : A=C0 B=EE E=C0 F=D8 X=7E80 Y=DC81 U=10FC S=0200 DP=00 T=DC81 E=1 F=1 H=0 I=1 N=1 Z=0 V=1 C=0 DZ=0 IL=1 FM=0 NM=1
+7E13 :                : INTERRUPT !!         :  22 : A=C0 B=EE E=C0 F=D8 X=7E80 Y=DC81 U=10FC S=01F2 DP=00 T=DC81 E=1 F=1 H=0 I=1 N=0 Z=0 V=1 C=1 DZ=0 IL=1 FM=0 NM=1 : Prediction failed for: N,C
+--
+7E08 : 74 8A 92       : LSR   $8A92          :   6 : A=ED B=FF E=00 F=00 X=7E80 Y=A97C U=0000 S=0200 DP=D8 T=01FE E=1 F=1 H=0 I=1 N=0 Z=0 V=0 C=0 DZ=0 IL=1 FM=0 NM=1
+7E0B : 5A             : DECB                 :   1 : A=ED B=FE E=00 F=00 X=7E80 Y=A97C U=0000 S=0200 DP=D8 T=01FE E=1 F=1 H=0 I=1 N=1 Z=0 V=0 C=0 DZ=0 IL=1 FM=0 NM=1
+7E0C : 13             : SYNC                 :32659 : A=ED B=FE E=00 F=00 X=7E80 Y=A97C U=0000 S=0200 DP=D8 T=01FE E=1 F=1 H=0 I=1 N=1 Z=0 V=0 C=0 DZ=0 IL=1 FM=0 NM=1
+7E0D :                : INTERRUPT !!         :  22 : A=ED B=FE E=00 F=00 X=7E80 Y=A97C U=0000 S=01F2 DP=D8 T=01FE E=1 F=1 H=0 I=1 N=0 Z=0 V=0 C=0 DZ=0 IL=1 FM=0 NM=1 : Prediction failed for: N
+--
+C0C7 : 3B             : RTI                  :  17 : A=A9 B=C0 E=FF F=FE X=7E7E Y=9115 U=0000 S=01F9 DP=13 T=0000 E=1 F=1 H=0 I=1 N=1 Z=0 V=0 C=0 DZ=0 IL=1 FM=0 NM=1
+7E7A : 56             : RORB                 :   1 : A=A9 B=60 E=FF F=FE X=7E7E Y=9115 U=0000 S=01F9 DP=13 T=0000 E=1 F=1 H=0 I=1 N=0 Z=0 V=0 C=0 DZ=0 IL=1 FM=0 NM=1
+7E7B : 13             : SYNC                 :16437 : A=A9 B=60 E=FF F=FE X=7E7E Y=9115 U=0000 S=01F9 DP=13 T=0000 E=1 F=1 H=0 I=1 N=0 Z=0 V=0 C=0 DZ=0 IL=1 FM=0 NM=1
+7E7C :                : INTERRUPT !!         :  22 : A=A9 B=60 E=FF F=FE X=7E7E Y=9115 U=0000 S=01EB DP=13 T=0000 E=1 F=1 H=0 I=1 N=0 Z=0 V=0 C=1 DZ=0 IL=1 FM=0 NM=1 : Prediction failed for: C
+--
+7E3A : A0 AC 37       : SUBA  $37,PCR        :   5 : A=4A B=CD E=F5 F=0C X=7F5A Y=7DFD U=D07B S=0200 DP=62 T=0228 E=1 F=1 H=0 I=1 N=0 Z=0 V=0 C=1 DZ=0 IL=1 FM=0 NM=1
+7E3D : 49             : ROLA                 :   1 : A=95 B=CD E=F5 F=0C X=7F5A Y=7DFD U=D07B S=0200 DP=62 T=0228 E=1 F=1 H=0 I=1 N=1 Z=0 V=1 C=0 DZ=0 IL=1 FM=0 NM=1
+7E3E : 13             : SYNC                 :32403 : A=95 B=CD E=F5 F=0C X=7F5A Y=7DFD U=D07B S=0200 DP=62 T=0228 E=1 F=1 H=0 I=1 N=1 Z=0 V=1 C=0 DZ=0 IL=1 FM=0 NM=1
+7E3F :                : INTERRUPT !!         :  22 : A=95 B=CD E=F5 F=0C X=7F5A Y=7DFD U=D07B S=01F2 DP=62 T=0228 E=1 F=1 H=0 I=1 N=1 Z=0 V=1 C=1 DZ=0 IL=1 FM=0 NM=1 : Prediction failed for: C
+--
+C0C7 : 3B             : RTI                  :  17 : A=7C B=14 E=C9 F=C0 X=7E80 Y=C0D8 U=2469 S=0200 DP=F4 T=0909 E=1 F=1 H=0 I=1 N=0 Z=1 V=0 C=0 DZ=0 IL=1 FM=0 NM=1
+7E04 : 57             : ASRB                 :   1 : A=7C B=0A E=C9 F=C0 X=7E80 Y=C0D8 U=2469 S=0200 DP=F4 T=0909 E=1 F=1 H=0 I=1 N=0 Z=0 V=0 C=0 DZ=0 IL=1 FM=0 NM=1
+7E05 : 13             : SYNC                 :32625 : A=7C B=0A E=C9 F=C0 X=7E80 Y=C0D8 U=2469 S=0200 DP=F4 T=0909 E=1 F=1 H=0 I=1 N=0 Z=0 V=0 C=0 DZ=0 IL=1 FM=0 NM=1
+7E06 :                : INTERRUPT !!         :  22 : A=7C B=0A E=C9 F=C0 X=7E80 Y=C0D8 U=2469 S=01F2 DP=F4 T=0909 E=1 F=1 H=0 I=1 N=0 Z=0 V=0 C=1 DZ=0 IL=1 FM=0 NM=1 : Prediction failed for: C
+--
+7E08 : B9 AC F2       : ADCA  $ACF2          :   4 : A=51 B=6B E=76 F=5D X=7E80 Y=0002 U=FF80 S=0200 DP=CA T=FF80 E=1 F=1 H=1 I=1 N=0 Z=0 V=0 C=1 DZ=0 IL=1 FM=0 NM=1
+7E0B : 4F             : CLRA                 :   1 : A=00 B=6B E=76 F=5D X=7E80 Y=0002 U=FF80 S=0200 DP=CA T=FF80 E=1 F=1 H=1 I=1 N=0 Z=1 V=0 C=0 DZ=0 IL=1 FM=0 NM=1
+7E0C : 13             : SYNC                 :11413 : A=00 B=6B E=76 F=5D X=7E80 Y=0002 U=FF80 S=0200 DP=CA T=FF80 E=1 F=1 H=1 I=1 N=0 Z=1 V=0 C=0 DZ=0 IL=1 FM=0 NM=1
+7E0D :                : INTERRUPT !!         :  22 : A=00 B=6B E=76 F=5D X=7E80 Y=0002 U=FF80 S=01F2 DP=CA T=FF80 E=1 F=1 H=1 I=1 N=0 Z=0 V=0 C=1 DZ=0 IL=1 FM=0 NM=1 : Prediction failed for: Z,C
+--
+7E02 : BB F4 E2       : ADDA  $F4E2          :   4 : A=A8 B=7B E=75 F=50 X=7E80 Y=01FF U=012D S=0200 DP=35 T=D7D7 E=1 F=1 H=0 I=1 N=1 Z=0 V=0 C=0 DZ=0 IL=1 FM=0 NM=1
+7E05 : 53             : COMB                 :   1 : A=A8 B=84 E=75 F=50 X=7E80 Y=01FF U=012D S=0200 DP=35 T=D7D7 E=1 F=1 H=0 I=1 N=1 Z=0 V=0 C=1 DZ=0 IL=1 FM=0 NM=1
+7E06 : 13             : SYNC                 :32672 : A=A8 B=84 E=75 F=50 X=7E80 Y=01FF U=012D S=0200 DP=35 T=D7D7 E=1 F=1 H=0 I=1 N=1 Z=0 V=0 C=1 DZ=0 IL=1 FM=0 NM=1
+7E07 :                : INTERRUPT !!         :  22 : A=A8 B=84 E=75 F=50 X=7E80 Y=01FF U=012D S=01F2 DP=35 T=D7D7 E=1 F=1 H=0 I=1 N=0 Z=0 V=0 C=0 DZ=0 IL=1 FM=0 NM=1 : Prediction failed for: N,C
 ```
 
 ## TFM
