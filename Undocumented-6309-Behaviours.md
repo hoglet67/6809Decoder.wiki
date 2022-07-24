@@ -33,12 +33,12 @@ The following 6309 references were used in the development of the 6809/6309 Bus 
 
 ## Illegal Instruction Trap
 
-The following things trigger illegal instruction trap (through vector 0xFFF0)
+The following things generate an illegal instruction trap (through vector 0xFFF0)
 * All undefined opcodes (of which there are 330)
 * The following undefined index postbytes (0x92, 0xB2, 0xBF, 0xD2, 0xDF, 0xF2, 0xFF)
 * TFM with an illegal source or destination register (only D, X, Y, U, S are legal)
 
-The following things do not trigger illegal instruction trap:
+The following things do not generate an illegal instruction trap:
 * The directbit addressing mode with the register bits=11 (this appears to select the zero register)
 * Writing back to the zero register with EXN, TFR or a directbit instruction (no write occurs)
 
@@ -288,13 +288,16 @@ TODO: Add Traces
 
 ## TFM
 
+
 The TFM instruction can be interrupted, and will be restarted after the RTI returns control to it.
 
 The interruption happens after the [R0] read, but before the [R1] write. When restarted, the [R0] read happens a second time. This means that TFM cannot safely be used to read blocks of data from a I/O register, but can be safely used to write block of data to a I/O register.
 
+TFM with an illegal source or destination register (only D, X, Y, U, S are legal) genrates an illegal instruction trap.
+
 If TFM completes normally, then Z is set.
 
-If TFM completes abnormally (because it is interrupted or throws an illegal instruction exception due to a illegal register), then Z is cleared.
+If TFM completes abnormally (because it is interrupted or it generates an illegal instruction trap), then Z is cleared.
 
 TFM can be used with the source and destination register being the same register, so any emulation should handle this case. For example:
 ```
@@ -305,6 +308,3 @@ TFM  X+,X+
 This will read $2000, write $2001, read $2002, write $2003, ..., read $21fe, write $21ff.
 
 On exit, W will be zero, and X will be $2200.
-
-
-
