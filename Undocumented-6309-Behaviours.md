@@ -283,7 +283,22 @@ There is also a bug in MULD where the Z flag is set based only on bits 31..16 of
 
 There appears to be a bug with SYNC in native mode. If the preceeding instruction executes in a single cycle, then it seems any flag changes are not reliably saved.
 
-Here are some example traces from the 6809 Decoder:
+The clearest example was:
+```
+7E08 : B9 AC F2       : ADCA  $ACF2          :     4 : A=51 N=0 Z=0 V=0 C=1
+7E0B : 4F             : CLRA                 :     1 : A=00 N=0 Z=1 V=0 C=0
+7E0C : 13             : SYNC                 : 11413 : A=00 N=0 Z=1 V=0 C=0
+7E0D :                : INTERRUPT !!         :    22 : A=00 N=0 Z=0 V=0 C=1 : Prediction failed for: Z,C
+```
+The flags pushed by the interrupt were:
+```
+E=1 F=1 H=1 I=1 N=0 Z=0 V=0 C=1 : Prediction failed for: Z,C
+```
+CLRA sets N=0 Z=1 V=0 C=0, so something has gone wrong here.
+
+This only happens in native mode; in emulated mode the instruction takes 2-cycles and the flags are always correct.
+
+Here are some example traces from the 6809 Decoder of this an other similar failures:
 ```
 7E14 : F7 86 82       : STB   $8682          :   4 : A=00 B=BF E=C9 F=C0 X=C9D0 Y=DF56 U=C0E7 S=0205 DP=CA T=4567 E=1 F=1 H=0 I=1 N=1 Z=0 V=0 C=0 DZ=0 IL=1 FM=0 NM=1
 7E17 : 57             : ASRB                 :   1 : A=00 B=DF E=C9 F=C0 X=C9D0 Y=DF56 U=C0E7 S=0205 DP=CA T=4567 E=1 F=1 H=0 I=1 N=1 Z=0 V=0 C=1 DZ=0 IL=1 FM=0 NM=1
@@ -345,6 +360,7 @@ C0C7 : 3B             : RTI                  :  17 : A=7C B=14 E=C9 F=C0 X=7E80 
 7E06 : 13             : SYNC                 :32672 : A=A8 B=84 E=75 F=50 X=7E80 Y=01FF U=012D S=0200 DP=35 T=D7D7 E=1 F=1 H=0 I=1 N=1 Z=0 V=0 C=1 DZ=0 IL=1 FM=0 NM=1
 7E07 :                : INTERRUPT !!         :  22 : A=A8 B=84 E=75 F=50 X=7E80 Y=01FF U=012D S=01F2 DP=35 T=D7D7 E=1 F=1 H=0 I=1 N=0 Z=0 V=0 C=0 DZ=0 IL=1 FM=0 NM=1 : Prediction failed for: N,C
 ```
+All occur on single-cycle instructions; I have never seen a multi-cycle instruction fail in this way.
 
 ## TFM
 
