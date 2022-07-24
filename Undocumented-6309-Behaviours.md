@@ -290,9 +290,9 @@ The clearest example was:
 7E0C : 13             : SYNC                 : 11413 : A=00 N=0 Z=1 V=0 C=0
 7E0D :                : INTERRUPT !!         :    22 : A=00 N=0 Z=0 V=0 C=1 : Prediction failed for: Z,C
 ```
-The flags pushed by the interrupt were:
+The flags pushed by the interrupt included:
 ```
-E=1 F=1 H=1 I=1 N=0 Z=0 V=0 C=1 : Prediction failed for: Z,C
+N=0 Z=0 V=0 C=1 : Prediction failed for: Z,C
 ```
 CLRA sets N=0 Z=1 V=0 C=0, so something has gone wrong here.
 
