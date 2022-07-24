@@ -274,6 +274,8 @@ MULD <direct> (in emulation mode mode) = 30 cycles
 ```
 If either or both of the operands are negative, add two cycles.
 
+This behaviour suggests that internally the multiple is implemented using unsigned arithemetic.
+
 There is also a bug in MULD where the Z flag is set based only on bits 31..16 of the result in Q (i.e. the part in A/B)
 
 ## SYNC
@@ -286,7 +288,6 @@ TODO: Add Traces
 ```
 
 ## TFM
-
 
 The TFM instruction can be interrupted, and will be restarted after the RTI returns control to it.
 
