@@ -25,6 +25,7 @@ The following 6809 references were used in the development of the 6809/6309 Bus 
 * [Motorola 6809 and Hitachi 6309 Programmer's Reference, by Darren Atkinson](https://colorcomputerarchive.com/repo/Documents/Books/Motorola%206809%20and%20Hitachi%206309%20Programming%20Reference%20(Darren%20Atkinson).pdf)
 * [MC6809 Cycle-By-Cycle Performance](http://atjs.mbnet.fi/mc6809/Information/6809cyc.txt)
 * [Undocumented 6809 Opcodes](http://dragon32.info/info/undocops.html)
+* [comp.sys.m6809 usenet archive](https://groups.google.com/g/comp.sys.m6809)
 
 More general references:
 * [The 6809 Part 1: Design Philosophy, Part 2: Instruction Set Dead Ends, Old Trails and
