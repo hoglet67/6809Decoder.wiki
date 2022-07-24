@@ -296,4 +296,15 @@ If TFM completes normally, then Z is set.
 
 If TFM completes abnormally (because it is interrupted or throws an illegal instruction exception due to a illegal register), then Z is cleared.
 
+TFM can be used with the source and destination register being the same register, so any emulation should handle this case. For example:
+```
+LDW  #$100
+LDX  #$2000
+TFM  X+,X+
+```
+This will read $2000, write $2001, read $2002, write $2003, ..., read $21fe, write $21ff.
+
+On exit, W will be zero, and X will be $2200.
+
+
 
