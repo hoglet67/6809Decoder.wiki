@@ -10,7 +10,8 @@
 * [DIVQ](#divq)
 * [LDQ](#ldq)
 * [MULD](#muld)
-* [TFM](#ftm)
+* [SYNC](#sync)
+* [TFM](#tfm)
 
 ## Introduction
 
