@@ -264,6 +264,8 @@ C = bit 0 of the magnitude of the quotient
 
 Some documentation (e.g. Atkinson page 94) states that V is cleared by LDQ. This does not appear to be the case; V is unchanged by LDQ.
 
+There is also a bug in LDQ where the Z flag is set based only on bits 31..16 of the result in Q (i.e. the part in A/B)
+
 ## MULD
 
 The cycle count of MULD is more complex that has previously been documented:
