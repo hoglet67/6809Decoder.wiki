@@ -1,7 +1,9 @@
 ## 6309
 
 * CWAIT (with immediate interrupt) looks like an interrupt... Could interrupt detection check the pushed PC?
-``0679ADB1 00 3C 1 1 00 4
+
+```
+0679ADB1 00 3C 1 1 00 4
 0679ADB2 01 FF 1 0 00 5
 0679ADB3 02 FF 1 0 00 F
 0679ADB4 03 FF 1 0 00 F
@@ -27,6 +29,7 @@
 ```
 
 * After xxxR with PC as target, even though we set PC as undefined we get a AddrInstr fail because the PC changes in cycle 1 of the next instruction.
+
 ```
 04CC85E8 00 10 1 1 00 8
 04CC85E9 01 34 1 0 00 9
