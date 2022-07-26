@@ -1,0 +1,91 @@
+## 6309
+
+* CWAIT (with immediate interrupt) looks like an interrupt... Could interrupt detection check the pushed PC?
+``0679ADB1 00 3C 1 1 00 4
+0679ADB2 01 FF 1 0 00 5
+0679ADB3 02 FF 1 0 00 F
+0679ADB4 03 FF 1 0 00 F
+0679ADB5 04 76 0 0 00 F
+0679ADB6 05 00 0 0 00 E
+0679ADB7 06 80 0 0 00 D
+0679ADB8 07 7E 0 0 00 C
+0679ADB9 08 7E 0 0 00 B
+0679ADBA 09 7E 0 0 00 A
+0679ADBB 0A 80 0 0 00 9
+0679ADBC 0B 7E 0 0 00 8
+0679ADBD 0C 00 0 0 00 7
+0679ADBE 0D 00 0 0 00 6
+0679ADBF 0E 00 0 0 00 5
+0679ADC0 0F 27 0 0 00 4
+0679ADC1 10 8F 0 0 00 3
+0679ADC2 11 D0 0 0 00 2
+0679ADC3 12 FF 1 0 00 F
+0679ADC4 13 C0 1 0 10 C
+0679ADC5 14 DB 1 0 10 D
+0679ADC6 15 DB 1 0 00 F
+0076 :                : INTERRUPT !!         :  22 : A=8F B=27 E=00 F=00 X=7E80 Y=7E7E U=7E80 S=01F2 DP=00 T=FFFF E=1 F=1 H=0 I=1 N=0 Z=0 V=0 C=0 DZ=1 IL=1 FM=0 NM=1 : Prediction failed for: PC`
+```
+
+* After xxxR with PC as target, even though we set PC as undefined we get a AddrInstr fail because the PC changes in cycle 1 of the next instruction.
+```
+04CC85E8 00 10 1 1 00 8
+04CC85E9 01 34 1 0 00 9
+04CC85EA 02 E5 1 0 00 A
+04CC85EB 03 E5 1 0 00 F
+7E08 : 10 34 E5       : ANDR  E,PC           :   4 : A=CD B=4F E=7E F=20 X=7E80 Y=7E80 U=0613 S=0200 DP=7E T=7E80 E=1 F=1 H=0 I=0 N=0 Z=0 V=0 C=0 DZ=0 IL=1 FM=0 NM=1
+04CC85EC 00 99 1 1 00 B
+04CC85ED 01 4F 1 0 00 0
+04CC85EE 02 A2 1 0 00 F
+???? : 99 4F          : ADCA  $4F            :   3 : A=6F B=4F E=7E F=20 X=7E80 Y=7E80 U=0613 S=0200 DP=7E T=7E80 E=1 F=1 H=0 I=0 N=0 Z=0 V=1 C=1 DZ=0 IL=1 FM=0 NM=1 : Prediction failed for: AddrInstr
+```
+
+* BITA  [,-U] didn't seem to throw an exception, even though the addressing mode is illegal
+
+Note the code is executing from I/O Space
+
+```
+C=1 DZ=1 IL=1 FM=1 NM=1
+memory modelling failed at   F7F0: expected C0 actual B0
+memory modelling failed at   F7F1: expected C9 actual 52
+2F7F1581 00 A5 1 1 00 D
+2F7F1582 01 D2 1 0 00 E
+2F7F1583 02 00 1 0 00 F
+2F7F1584 03 00 1 0 00 F
+2F7F1585 04 FF 1 0 00 1
+2F7F1586 05 00 1 1 00 F
+2F7F1587 06 F8 1 0 00 0
+2F7F1588 07 F8 1 0 00 8
+2F7F1589 08 F8 1 0 00 F
+2F7F158A 09 08 0 0 00 8
+2F7F158B 0A 9F 1 1 00 1
+2F7F158C 0B 0F 1 0 00 2
+2F7F158D 0C 0F 1 0 00 2
+2F7F158E 0D 0F 1 0 00 F
+2F7F158F 0E 41 0 0 00 F
+2F7F1590 0F FE 0 0 00 E
+2F7F1591 10 FF 0 0 00 D
+2F7F1592 11 83 0 0 00 C
+2F7F1593 12 80 0 0 00 B
+2F7F1594 13 7E 0 0 00 A
+2F7F1595 14 B0 0 0 00 9
+2F7F1596 15 52 0 0 00 8
+2F7F1597 16 FE 0 0 00 7
+FE3D : A5 D2          : BITA  [,-U]          :  23 : A=83 B=FF E=FE F=41 X=0F0F Y=9F08 U=F8F8 S=01F2 DP=0F T=864E E=1 F=0 H=0 I=0 N=0 Z=0 V=0 C=0 DZ=1 IL=1 FM=1 NM=1 : Prediction failed for: AddrPointer,AddrStack,RnW,Memory,ACCA,ACCB,ACCF,X,Y,U,DP,F,Z,C,Vector
+memory modelling failed at   0FFE: expected 08 actual 00
+2F7F1598 00 D9 0 0 00 6
+2F7F1599 01 FE 0 0 00 5
+2F7F159A 02 00 0 0 00 4
+2F7F159B 03 00 0 0 00 3
+2F7F159C 04 C1 0 0 00 2
+2F7F159D 05 0F 1 0 00 F
+2F7F159E 06 C0 1 0 10 C
+2F7F159F 07 DB 1 0 10 D
+2F7F15A0 08 DB 1 0 00 F
+B052 : D9 FE          : ADCB  $FE            :   9 : A=83 B=FF E=FE F=41 X=0F0F Y=9F08 U=F8F8 S=01F2 DP=0F T=864E E=1 F=0 H=0 I=0 N=1 Z=0 V=0 C=0 DZ=1 IL=1 FM=1 NM=1 : Prediction failed for: AddrInstr,AddrData,RnW,Memory,Cycles
+2F7F15A1 00 7C 1 1 00 B
+2F7F15A2 01 C0 1 0 00 C
+2F7F15A3 02 00 1 0 00 D
+2F7F15A4 03 35 1 0 00 0
+2F7F15A5 04 35 1 0 00 F
+2F7F15A6 05 36 0 0 00 0
+```
