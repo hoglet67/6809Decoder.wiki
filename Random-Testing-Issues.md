@@ -47,7 +47,12 @@
 Note the code is executing from I/O Space
 
 ```
-C=1 DZ=1 IL=1 FM=1 NM=1
+2F7F157C 00 A5 1 1 00 B
+2F7F157D 01 A5 1 0 00 C
+2F7F157E 02 A5 1 0 00 D
+2F7F157F 03 A5 1 0 00 F
+2F7F1580 04 AA 1 0 00 0
+FE3B : A5 A5          : BITA  B,Y            :   5 : A=00 B=00 E=FE F=D9 X=52B0 Y=7E80 U=83FF S=0200 DP=FE T=864E E=1 F=1 H=0 I=0 N=0 Z=1 V=0 C=1 DZ=1 IL=1 FM=1 NM=1
 memory modelling failed at   F7F0: expected C0 actual B0
 memory modelling failed at   F7F1: expected C9 actual 52
 2F7F1581 00 A5 1 1 00 D
