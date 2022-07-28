@@ -1,45 +1,23 @@
 ## 6309
 
-* CWAIT (with immediate interrupt) looks like an interrupt... Could interrupt detection check the pushed PC?
+* Missing LIC following Sync?
 
 ```
-0679ADB1 00 3C 1 1 00 4
-0679ADB2 01 FF 1 0 00 5
-0679ADB3 02 FF 1 0 00 F
-0679ADB4 03 FF 1 0 00 F
-0679ADB5 04 76 0 0 00 F
-0679ADB6 05 00 0 0 00 E
-0679ADB7 06 80 0 0 00 D
-0679ADB8 07 7E 0 0 00 C
-0679ADB9 08 7E 0 0 00 B
-0679ADBA 09 7E 0 0 00 A
-0679ADBB 0A 80 0 0 00 9
-0679ADBC 0B 7E 0 0 00 8
-0679ADBD 0C 00 0 0 00 7
-0679ADBE 0D 00 0 0 00 6
-0679ADBF 0E 00 0 0 00 5
-0679ADC0 0F 27 0 0 00 4
-0679ADC1 10 8F 0 0 00 3
-0679ADC2 11 D0 0 0 00 2
-0679ADC3 12 FF 1 0 00 F
-0679ADC4 13 C0 1 0 10 C
-0679ADC5 14 DB 1 0 10 D
-0679ADC6 15 DB 1 0 00 F
-0076 :                : INTERRUPT !!         :  22 : A=8F B=27 E=00 F=00 X=7E80 Y=7E7E U=7E80 S=01F2 DP=00 T=FFFF E=1 F=1 H=0 I=1 N=0 Z=0 V=0 C=0 DZ=1 IL=1 FM=0 NM=1 : Prediction failed for: PC`
-```
-
-* After xxxR with PC as target, even though we set PC as undefined we get a AddrInstr fail because the PC changes in cycle 1 of the next instruction.
-
-```
-04CC85E8 00 10 1 1 00 8
-04CC85E9 01 34 1 0 00 9
-04CC85EA 02 E5 1 0 00 A
-04CC85EB 03 E5 1 0 00 F
-7E08 : 10 34 E5       : ANDR  E,PC           :   4 : A=CD B=4F E=7E F=20 X=7E80 Y=7E80 U=0613 S=0200 DP=7E T=7E80 E=1 F=1 H=0 I=0 N=0 Z=0 V=0 C=0 DZ=0 IL=1 FM=0 NM=1
-04CC85EC 00 99 1 1 00 B
-04CC85ED 01 4F 1 0 00 0
-04CC85EE 02 A2 1 0 00 F
-???? : 99 4F          : ADCA  $4F            :   3 : A=6F B=4F E=7E F=20 X=7E80 Y=7E80 U=0613 S=0200 DP=7E T=7E80 E=1 F=1 H=0 I=0 N=0 Z=0 V=1 C=1 DZ=0 IL=1 FM=0 NM=1 : Prediction failed for: AddrInstr
+7E02 : 13             : SYNC                 :34358 : A=55 B=00 E=55 F=A9 X=7E80 Y=0004 U=0000 S=7E84 DP=30 M=AA T=5504 E=1 F=1 H=0 I=1 N=1 Z=0 V=0 C=1 DZ=0 IL=1 FM=1 NM=1
+0993D40A 00 13 1 1 00 3
+0993D40B 01 58 1 0 00 4
+0993D40C 02 58 1 0 01 4
+0993D40D 03 58 1 0 00 4
+7E03 : 13             : SYNC                 :   4 : A=55 B=00 E=55 F=A9 X=7E80 Y=0004 U=0000 S=7E84 DP=30 M=AA T=5504 E=1 F=1 H=0 I=1 N=1 Z=0 V=0 C=1 DZ=0 IL=1 FM=1 NM=1
+0993D40E 00 58 1 1 00 4
+0993D40F 01 33 1 0 00 5
+0993D410 02 3C 1 0 00 6
+0993D411 03 0A 1 0 00 7
+0993D412 04 0A 1 0 00 F
+0993D413 05 0A 1 0 00 F
+7E04 : 58             : ASLB                 :   6 : A=55 B=00 E=55 F=A9 X=7E80 Y=0004 U=0000 S=7E84 DP=30 M=AA T=5504 E=1 F=1 H=0 I=1 N=0 Z=1 V=0 C=0 DZ=0 IL=1 FM=1 NM=1 : Prediction failed for: Cycles
+memory modelling failed at   7E05: expected 33 actual 0A
+memory modelling failed at   7E06: expected 3C actual 9F
 ```
 
 * BITA  [,-U] didn't seem to throw an exception, even though the addressing mode is illegal
