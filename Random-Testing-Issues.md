@@ -1,5 +1,58 @@
 ## 6309
 
+* SWI hit by NMI goes wrong
+```
+038ABD2B 00 13 1 1 00 5
+038ABD2C 01 3F 1 0 00 6
+038ABD2D 02 3F 1 0 01 6
+038ABD2E 03 3F 1 0 00 6
+0085 : 13             : SYNC                 :   4 : A=6E B=00 E=2C F=1F X=7E80 Y=0200 U=6C00 S=01FC DP=00 M=E4 T=0000 E=1 F=1 H=1 I=1 N=1 Z=0 V=0 C=1 DZ=? I\
+L=1 FM=? NM=1
+memory modelling failed at   F7FB: expected E3 actual E5
+038ABD2F 00 3F 1 1 00 6
+038ABD30 01 13 1 0 00 7
+038ABD31 02 13 1 0 00 7
+038ABD32 03 87 0 0 00 B
+038ABD33 04 00 0 0 00 A
+038ABD34 05 00 0 0 00 9
+038ABD35 06 6C 0 0 00 8
+038ABD36 07 00 0 0 00 7
+038ABD37 08 02 0 0 00 6
+038ABD38 09 80 0 0 00 5
+038ABD39 0A 7E 0 0 00 4
+038ABD3A 0B 00 0 0 00 3
+038ABD3B 0C 1F 0 0 00 2
+038ABD3C 0D 2C 0 0 00 1
+038ABD3D 0E 00 0 0 00 0
+038ABD3E 0F 6E 0 0 00 F
+038ABD3F 10 F9 0 0 00 E
+038ABD40 11 13 1 0 00 F
+038ABD41 12 C0 1 0 10 C
+038ABD42 13 E5 1 0 10 D
+038ABD43 14 E5 1 0 00 F
+0086 : 3F             : SWI                  :  21 : A=6E B=00 E=2C F=1F X=7E80 Y=0200 U=6C00 S=01EE DP=00 M=E4 T=0000 E=1 F=1 H=1 I=1 N=1 Z=0 V=0 C=1 DZ=? I\
+L=1 FM=? NM=1 : Prediction failed for: AddrPointer,Memory,Vector
+memory modelling failed at   C0E5: expected 12 actual E5
+038ABD44 00 E5 1 1 00 F
+038ABD45 01 7E 1 0 00 6
+038ABD46 02 C0 1 0 00 7
+038ABD47 03 C0 1 0 00 F
+038ABD48 04 00 1 0 00 C
+C0E5 : E5 7E          : BITB  -$02,S         :   5 : A=6E B=00 E=2C F=1F X=7E80 Y=0200 U=6C00 S=01EE DP=00 M=E4 T=0000 E=1 F=1 H=1 I=1 N=0 Z=1 V=0 C=1 DZ=? I\
+L=1 FM=? NM=1 : Prediction failed for: AddrInstr,Memory
+```
+The NMI handler is:
+```
+C0E5                  NMI_HANDLER
+C0E5  12                    NOP
+C0E6  7EC000                JMP RESET
+```
+Notes:
+- the vector fetch here is FFFC/FFFD which is NMI (C0E5)
+- the pushed PC is 0087, so the SWI will not be re-executed
+- the memory cycle that's meant to fetch C0E5 seems to be a dummy cycle
+- there is strong evidence the 6309 does indeed execute BITB -$02,S instead of NOP
+
 * Missing LIC following Sync?
 
 ```
