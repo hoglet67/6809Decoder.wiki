@@ -50,7 +50,7 @@ The following instructions modify M:
 - MULD - M takes the sign of the result (0x00 if positive, 0xFF if negative)
 - DIVD/DIVQ - M takes the sign of the quotient (0x00 if positive, 0xFF if negative)
 - BITMD - M takes the value of the 8-bit immediate constant
-- TFM - M takes the value of the last data byte copied
+- TFM - M takes the value of the last data byte copied (unchanged if W=0)
 
 These cases were found with random testing and may not be exhaustive.
 
