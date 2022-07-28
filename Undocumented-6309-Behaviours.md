@@ -2,6 +2,7 @@
 
 * [Introduction](#introduction)
 * [References](#references)
+* [Undocumented M Register][#undocumented-m-register]
 * [Illegal Instruction Trap](#illegal-instruction-trap)
 * [LIC Differences](#lic-differences)
 * [Half-Carry Flag](#half-carry-flag)
@@ -30,6 +31,28 @@ The following 6309 references were used in the development of the 6809/6309 Bus 
 * [Indexed Addressing Mode Post Bytes, an addendum to the book](https://colorcomputerarchive.com/repo/Documents/Microprocessors/HD6309/6309%20Indexed%20Cycle%20Counts.pdf)
 * [HD63B09EP Technical Reference Guide, by Chet Simpson](https://colorcomputerarchive.com/repo/Documents/Microprocessors/HD6309/HD63B09EP%20Technical%20Reference%20Guide.pdf)
 * [comp.sys.m6809 usenet archive](https://groups.google.com/g/comp.sys.m6809)
+
+## Undocumented M Register
+
+The 6309 contains an undocumented 8-bit working register that we are calling the M register.
+
+This register can be read by the following code sequence:
+```
+LDX #0
+ADDR DP, X
+```
+Bits 7..0 of X now contain bits 7..0 of M.
+
+The following operations modify M:
+- Read-Modify-Write instructions (apart from AIM/EIM/OIM) - M takes the value of the result (written back to memory)
+- AIM/EIM/OIM/TIM - M takes the value of the 8-bit immediate constant
+- MUL - M takes the value of the B accumulator before the multiple
+- MULD - M takes the sign of the result (0x00 if positive, 0xFF if negative)
+- DIVD/DIVQ - M takes the sign of the quotient (0x00 if positive, 0xFF if negative)
+- BITMD - M takes the value of the 8-bit immediate constant
+- TFM - M is set to 0x00 (not sure about the exception cases, or when interrupted)
+
+These cases were found with random testing and may not be exhaustive.
 
 ## Illegal Instruction Trap
 
