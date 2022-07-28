@@ -18,6 +18,14 @@
 7E04 : 58             : ASLB                 :   6 : A=55 B=00 E=55 F=A9 X=7E80 Y=0004 U=0000 S=7E84 DP=30 M=AA T=5504 E=1 F=1 H=0 I=1 N=0 Z=1 V=0 C=0 DZ=0 IL=1 FM=1 NM=1 : Prediction failed for: Cycles
 memory modelling failed at   7E05: expected 33 actual 0A
 memory modelling failed at   7E06: expected 3C actual 9F
+0993D414 00 0A 1 1 00 7
+0993D415 01 9F 1 0 00 8
+0993D416 02 29 1 0 00 F
+0993D417 03 29 1 0 00 F
+0993D418 04 28 0 0 00 F
+7E05 : 0A 9F          : DEC   $9F            :   5 : A=55 B=00 E=55 F=A9 X=7E80 Y=0004 U=0000 S=7E84 DP=30 M=28 T=5504 E=1 F=1 H=0 I=1 N=0 Z=0 V=0 C=0 DZ=0 IL=1 FM=1 NM=1 : Prediction failed for: AddrInstr,Memory
+memory modelling failed at   7E07: expected 0A actual D9
+memory modelling failed at   7E08: expected 9F actual 37
 ```
 
 * BITA  [,-U] didn't seem to throw an exception, even though the addressing mode is illegal
