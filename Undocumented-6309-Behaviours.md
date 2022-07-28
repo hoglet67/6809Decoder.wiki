@@ -34,7 +34,7 @@ The following 6309 references were used in the development of the 6809/6309 Bus 
 
 ## Undocumented M Register
 
-The 6309 contains an undocumented 8-bit working register that we are calling the M register.
+The 6309 contains an undocumented 8-bit working register that we are calling the M register, because one of the uses of this is to hold the value written back to memory in read-modify-write instructions.
 
 This register can be read by the following code sequence:
 ```
@@ -43,7 +43,7 @@ ADDR DP, X
 ```
 Bits 7..0 of X now contain bits 7..0 of M.
 
-The following operations modify M:
+The following instructions modify M:
 - Read-Modify-Write instructions (apart from AIM/EIM/OIM) - M takes the value of the result (written back to memory)
 - AIM/EIM/OIM/TIM - M takes the value of the 8-bit immediate constant
 - MUL - M takes the value of the B accumulator before the multiple
