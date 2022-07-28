@@ -2,7 +2,7 @@
 
 * [Introduction](#introduction)
 * [References](#references)
-* [Undocumented M Register][#undocumented-m-register]
+* [Undocumented M Register](#undocumented-m-register)
 * [Illegal Instruction Trap](#illegal-instruction-trap)
 * [LIC Differences](#lic-differences)
 * [Half-Carry Flag](#half-carry-flag)
