@@ -545,3 +545,4 @@ C0E6  7EC000                JMP RESET
 ```
 This is a pretty nasty bug - at worst it will cause a crash. At best it will cause the SWI to be skipped.
 
+A work around for the crash would be to place the NMI handler at such an address that the LSB of the vector matches the first byte of of the NMI handler.
