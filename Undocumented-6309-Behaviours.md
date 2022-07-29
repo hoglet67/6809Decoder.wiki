@@ -11,8 +11,9 @@
 * [DIVQ](#divq)
 * [LDQ](#ldq)
 * [MULD](#muld)
-* [SYNC](#sync)
 * [TFM](#tfm)
+* [SYNC Bug](#sync-bug)
+* [SWI Bug](#swi-bug)
 
 ## Introduction
 
@@ -304,7 +305,29 @@ This behaviour suggests that internally the multiple is implemented using unsign
 
 There is also a bug in MULD where the Z flag is set based only on bits 31..16 of the result in Q (i.e. the part in A/B)
 
-## SYNC
+## TFM
+
+The TFM instruction can be interrupted, and will be restarted after the RTI returns control to it.
+
+The interruption happens after the [R0] read, but before the [R1] write. When restarted, the [R0] read happens a second time. This means that TFM cannot safely be used to read blocks of data from a I/O register, but can be safely used to write block of data to a I/O register.
+
+TFM with an illegal source or destination register (only D, X, Y, U, S are legal) genrates an illegal instruction trap.
+
+If TFM completes normally, then Z is set.
+
+If TFM completes abnormally (because it is interrupted or it generates an illegal instruction trap), then Z is cleared.
+
+TFM can be used with the source and destination register being the same register, so any emulation should handle this case. For example:
+```
+LDW  #$100
+LDX  #$2000
+TFM  X+,X+
+```
+This will read $2000, write $2001, read $2002, write $2003, ..., read $21fe, write $21ff.
+
+On exit, W will be zero, and X will be $2200.
+
+## SYNC Bug
 
 There appears to be a bug with SYNC in native mode. If the preceeding instruction executes in a single cycle, then it seems any flag changes are not reliably saved.
 
@@ -387,24 +410,138 @@ C0C7 : 3B             : RTI                  :  17 : A=7C B=14 E=C9 F=C0 X=7E80 
 ```
 All occur on single-cycle instructions; I have never seen a multi-cycle instruction fail in this way.
 
-## TFM
+## SWI Bug
 
-The TFM instruction can be interrupted, and will be restarted after the RTI returns control to it.
+There appears to be a bug with SWI in native mode, if it is interrupted with an NMI.
 
-The interruption happens after the [R0] read, but before the [R1] write. When restarted, the [R0] read happens a second time. This means that TFM cannot safely be used to read blocks of data from a I/O register, but can be safely used to write block of data to a I/O register.
-
-TFM with an illegal source or destination register (only D, X, Y, U, S are legal) genrates an illegal instruction trap.
-
-If TFM completes normally, then Z is set.
-
-If TFM completes abnormally (because it is interrupted or it generates an illegal instruction trap), then Z is cleared.
-
-TFM can be used with the source and destination register being the same register, so any emulation should handle this case. For example:
+The first example was found in 20220728a/random0-E.bin:
 ```
-LDW  #$100
-LDX  #$2000
-TFM  X+,X+
+7E05 : 6C 38          : INC   -$08,Y         :   7 : A=55 B=63 E=2E F=4D X=7E80 Y=3502 U=0000 S=0200 DP=30 M=7F T=D7D7 E=1 F=1 H=0 I=1 N=0 Z=0 V=0 C=? DZ=? IL=1 FM=1 NM=1
+memory modelling failed at   F7FB: expected D7 actual D8
+04167B68 00 3F 1 1 00 7
+04167B69 01 4A 1 0 00 8
+04167B6A 02 4A 1 0 00 8
+04167B6B 03 08 0 0 00 F
+04167B6C 04 7E 0 0 00 E
+04167B6D 05 00 0 0 00 D
+04167B6E 06 00 0 0 00 C
+04167B6F 07 02 0 0 00 B
+04167B70 08 35 0 0 00 A
+04167B71 09 80 0 0 00 9
+04167B72 0A 7E 0 0 00 8
+04167B73 0B 30 0 0 00 7
+04167B74 0C 4D 0 0 00 6
+04167B75 0D 2E 0 0 00 5
+04167B76 0E 63 0 0 00 4
+04167B77 0F 55 0 0 00 3
+04167B78 10 D1 0 0 00 2
+04167B79 11 4A 1 0 00 F
+04167B7A 12 C0 1 0 10 C
+04167B7B 13 D8 1 0 10 D
+04167B7C 14 D8 1 0 00 F
+7E07 : 3F             : SWI                  :  21 : A=55 B=63 E=2E F=4D X=7E80 Y=3502 U=0000 S=01F2 DP=30 M=7F T=D7D7 E=1 F=1 H=0 I=1 N=0 Z=0 V=0 C=1 DZ=? IL=1 FM=1 NM=1 : Prediction failed for: AddrPointer,Memory,Vector
+memory modelling failed at   C0D8: expected 7E actual D8
+04167B7D 00 D8 1 1 00 F
+04167B7E 01 C0 1 0 00 9
+04167B7F 02 00 1 0 00 0
+C0D8 : D8 C0          : EORB  $C0            :   3 : A=55 B=63 E=2E F=4D X=7E80 Y=3502 U=0000 S=01F2 DP=30 M=7F T=D7D7 E=1 F=1 H=0 I=1 N=0 Z=0 V=0 C=1 DZ=? IL=1 FM=1 NM=1 : Prediction failed for: AddrInstr,Memory
+04167B80 00 00 1 1 00 A
+04167B81 01 7E 1 0 00 B
+04167B82 02 10 1 0 00 E
+04167B83 03 10 1 0 00 F
+04167B84 04 F0 0 0 00 E
+C0DA : 00 7E          : NEG   $7E            :   5 : A=55 B=63 E=2E F=4D X=7E80 Y=3502 U=0000 S=01F2 DP=30 M=F0 T=D7D7 E=1 F=1 H=0 I=1 N=1 Z=0 V=0 C=1 DZ=? IL=1 FM=1 NM=1
 ```
-This will read $2000, write $2001, read $2002, write $2003, ..., read $21fe, write $21ff.
+The second example was found in 20220728b/random4-E.bin:
+```
+0085 : 13             : SYNC                 :   4 : A=6E B=00 E=2C F=1F X=7E80 Y=0200 U=6C00 S=01FC DP=00 M=E4 T=0000 E=1 F=1 H=1 I=1 N=1 Z=0 V=0 C=1 DZ=? IL=1 FM=? NM=1
+memory modelling failed at   F7FB: expected E3 actual E5
+038ABD2F 00 3F 1 1 00 6
+038ABD30 01 13 1 0 00 7
+038ABD31 02 13 1 0 00 7
+038ABD32 03 87 0 0 00 B
+038ABD33 04 00 0 0 00 A
+038ABD34 05 00 0 0 00 9
+038ABD35 06 6C 0 0 00 8
+038ABD36 07 00 0 0 00 7
+038ABD37 08 02 0 0 00 6
+038ABD38 09 80 0 0 00 5
+038ABD39 0A 7E 0 0 00 4
+038ABD3A 0B 00 0 0 00 3
+038ABD3B 0C 1F 0 0 00 2
+038ABD3C 0D 2C 0 0 00 1
+038ABD3D 0E 00 0 0 00 0
+038ABD3E 0F 6E 0 0 00 F
+038ABD3F 10 F9 0 0 00 E
+038ABD40 11 13 1 0 00 F
+038ABD41 12 C0 1 0 10 C
+038ABD42 13 E5 1 0 10 D
+038ABD43 14 E5 1 0 00 F
+0086 : 3F             : SWI                  :  21 : A=6E B=00 E=2C F=1F X=7E80 Y=0200 U=6C00 S=01EE DP=00 M=E4 T=0000 E=1 F=1 H=1 I=1 N=1 Z=0 V=0 C=1 DZ=? IL=1 FM=? NM=1 : Prediction failed for: AddrPointer,Memory,Vector
+memory modelling failed at   C0E5: expected 12 actual E5
+038ABD44 00 E5 1 1 00 F
+038ABD45 01 7E 1 0 00 6
+038ABD46 02 C0 1 0 00 7
+038ABD47 03 C0 1 0 00 F
+038ABD48 04 00 1 0 00 C
+C0E5 : E5 7E          : BITB  -$02,S         :   5 : A=6E B=00 E=2C F=1F X=7E80 Y=0200 U=6C00 S=01EE DP=00 M=E4 T=0000 E=1 F=1 H=1 I=1 N=0 Z=1 V=0 C=1 DZ=? IL=1 FM=? NM=1 : Prediction failed for: AddrInstr,Memory
+038ABD49 00 C0 1 1 00 7
+038ABD4A 01 00 1 0 00 8
+C0E7 : C0 00          : SUBB  #$00           :   2 : A=6E B=00 E=2C F=1F X=7E80 Y=0200 U=6C00 S=01EE DP=00 M=E4 T=0000 E=1 F=1 H=1 I=1 N=0 Z=1 V=0 C=0 DZ=? IL=1 FM=? NM=1
+```
+The third example was found in 20220728c/random5-E.bin, and affects CWAI rather than SWI:
+```
+7E27 : 13             : SYNC                 :   4 : A=D8 B=FF E=00 F=00 X=0000 Y=0000 U=3FFE S=D2D2 DP=00 M=FF T=0000 E=1 F=1 H=0 I=1 N=1 Z=0 V=0 C=0 DZ=0 IL=1 FM=? NM=1
+03E354CB 00 54 1 ? 00 8
+7E28 : 54             : LSRB                 :   1 : A=D8 B=7F E=00 F=00 X=0000 Y=0000 U=3FFE S=D2D2 DP=00 M=FF T=0000 E=1 F=1 H=0 I=1 N=0 Z=0 V=0 C=1 DZ=0 IL=1 FM=? NM=1
+03E354CC 00 5A 1 ? 00 9
+7E29 : 5A             : DECB                 :   1 : A=D8 B=7E E=00 F=00 X=0000 Y=0000 U=3FFE S=D2D2 DP=00 M=FF T=0000 E=1 F=1 H=0 I=1 N=0 Z=0 V=0 C=1 DZ=0 IL=1 FM=? NM=1
+03E354CD 00 3C 1 ? 00 A
+03E354CE 01 CC 1 ? 00 B
+03E354CF 02 09 1 ? 00 C
+03E354D0 03 09 1 ? 00 F
+03E354D1 04 2C 0 ? 00 1
+03E354D2 05 7E 0 ? 00 0
+03E354D3 06 FE 0 ? 00 F
+03E354D4 07 3F 0 ? 00 E
+03E354D5 08 00 0 ? 00 D
+03E354D6 09 00 0 ? 00 C
+03E354D7 0A 00 0 ? 00 B
+03E354D8 0B 00 0 ? 00 A
+03E354D9 0C 00 0 ? 00 9
+03E354DA 0D 00 0 ? 00 8
+03E354DB 0E 00 0 ? 00 7
+03E354DC 0F 7E 0 ? 00 6
+03E354DD 10 D8 0 ? 00 5
+03E354DE 11 C0 0 ? 00 4
+03E354DF 12 00 1 ? 00 F
+03E354E0 13 C0 1 ? 10 C
+03E354E1 14 E5 1 ? 10 D
+03E354E2 15 E5 1 ? 00 F
+7E2A : 3C CC          : CWAI  #$CC           :  22 : A=D8 B=7E E=00 F=00 X=0000 Y=0000 U=3FFE S=D2C4 DP=00 M=FF T=0000 E=1 F=1 H=0 I=1 N=0 Z=0 V=0 C=0 DZ=0 IL=1 FM=? NM=1
+memory modelling failed at   C0E5: expected 12 actual E5
+03E354E3 00 E5 1 ? 00 F
+03E354E4 01 7E 1 ? 00 6
+03E354E5 02 C0 1 ? 00 7
+03E354E6 03 C0 1 ? 00 F
+03E354E7 04 00 1 ? 00 2
+C0E5 : E5 7E          : BITB  -$02,S         :   5 : A=D8 B=7E E=00 F=00 X=0000 Y=0000 U=3FFE S=D2C4 DP=00 M=FF T=0000 E=1 F=1 H=0 I=1 N=0 Z=1 V=0 C=0 DZ=0 IL=1 FM=? NM=1 : Prediction failed for: AddrInstr,Memory
+03E354E8 00 C0 1 ? 00 7
+03E354E9 01 00 1 ? 00 8
+C0E7 : C0 00          : SUBB  #$00           :   2 : A=D8 B=7E E=00 F=00 X=0000 Y=0000 U=3FFE S=D2C4 DP=00 M=FF T=0000 E=1 F=1 H=0 I=1 N=0 Z=0 V=0 C=0 DZ=0 IL=1 FM=? NM=1
+```
+What appears to be happening in each case:
+- all three examples captures so-far have been in native mode
+- the PC that is pushed is that of the following instruction (so the current instruction will not be re-executed).
+- the vector fetch is always FFFC/FFFD which is the NMI vector (C0D8 in the first example, C0E5 in the others)
+- the first byte of the NMI handler is not fetched correctly - it looks like the bus cycle is a dummy one, and so the data bus remains at the low byte of the vector
+- there is strong evidence that the CPU actually executes the vector LSB on the floating data bus as the first instruction of the NMI handler.
 
-On exit, W will be zero, and X will be $2200.
+The correct NMI handler is:
+```
+C0E5                  NMI_HANDLER
+C0E5  12                    NOP
+C0E6  7EC000                JMP RESET
+```
+This is a pretty nasty bug - at worst it will cause a crash. At best it will cause the SWI to be skipped.
+
