@@ -31,6 +31,7 @@ The following 6309 references were used in the development of the 6809/6309 Bus 
 * [The 6309 Book, by Chris Burke](https://colorcomputerarchive.com/repo/Documents/Books/The%206309%20Book%20(Burke%20&%20Burke).pdf)
 * [Indexed Addressing Mode Post Bytes, an addendum to the book](https://colorcomputerarchive.com/repo/Documents/Microprocessors/HD6309/6309%20Indexed%20Cycle%20Counts.pdf)
 * [HD63B09EP Technical Reference Guide, by Chet Simpson](https://colorcomputerarchive.com/repo/Documents/Microprocessors/HD6309/HD63B09EP%20Technical%20Reference%20Guide.pdf)
+* [A Memo on the Secret Features of the 6809 by Hirotsugu Kakugawa](https://en.wikichip.org/wiki/hitachi/6309/a_memo_on_the_secret_features_of_6309_
 * [comp.sys.m6809 usenet archive](https://groups.google.com/g/comp.sys.m6809)
 
 ## Undocumented M Register
