@@ -7,6 +7,7 @@
 * [Undocumented Page-3 Opcodes](#undocumented-page-3-opcodes)
 * [Undefined values of the Half-Carry Flag](#undefined-values-of-the-half-carry-flag)
 * [Undefined values of the Overflow Flag](#undefined-values-of-the-overflow-flag)
+* [Multiple Prefixes](#multiple-prefixes)
 
 ## Introduction
 
