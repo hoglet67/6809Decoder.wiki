@@ -427,3 +427,7 @@ In practice the overflow flag is updated as follows:
 ```
 V = (the C new value) XOR (the new bit 7 of ACCA)
 ```
+
+### Multiple Prefixes
+
+It's possible to chain multiple prefixes together. Only the first prefix is significant, all subsequent prefixes are discarded. Each discarded prefix adds one cycle to the instruction. This allows for arbitrarily long instructions that are not interruptable.
