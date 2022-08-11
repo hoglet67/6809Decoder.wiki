@@ -195,7 +195,7 @@ Flags:
 Opcodes:
 ```
   0x87 - XSTA #immediate8
-  0xC8 - XSTB #immediate8
+  0xC7 - XSTB #immediate8
   0x8F - XSTX #immediate16
   0xCF - XSTU #immediate16
 ```
