@@ -3,8 +3,31 @@
 * [Introduction](#introduction)
 * [References](#references)
 * [Undocumented Base-page Opcodes](#undocumented-base-page-opcodes)
+   * [XHCF](#xhcf)
+   * [X18](#x18)
+   * [NOP](#nop)
+   * [XANDC](#xandc)
+   * [XRES](#xres)
+   * [NEG](#neg)
+   * [XNC](#xnc)
+   * [LSR](#lsr)
+   * [XDEC](#xdec)
+   * [XCLRA/B](#xclra-b)
+   * [Store Immediate](#store-immediate)
 * [Undocumented Page-2 Opcodes](#undocumented-page-2-opcodes)
+   * [XLBRA](#xlbra)
+   * [XSWI2](#xswi2)
+   * [XADDD](#xaddd)
+   * [Page-2 Store Immediate](#page-2-store-immediate)
 * [Undocumented Page-3 Opcodes](#undocumented-page-3-opcodes)
+   * [XFIRQ](#xfirq)
+   * [XADDU](#xaddu)
+   * [Page-3 Store Immediate](#page-3-store-immediate)
+* [Store Immediate Flags](#store_immediate_flags)
+   * [Flags for 0x87 (STA) and 0xC7 (STB)](#)
+   * [Flags for 0x8F (STX)](#flags-for-0xcf--stx-)
+   * [Flags for 0xCF (STU)](#flags-for-0xcf--stu-)
+   * [Flags for Prefixed Store Immediate](#flags-for-prefixe-store-immediate)
 * [Undefined values of the Half-Carry Flag](#undefined-values-of-the-half-carry-flag)
 * [Undefined values of the Overflow Flag](#undefined-values-of-the-overflow-flag)
 * [Multiple Prefixes](#multiple-prefixes)
@@ -32,11 +55,11 @@ More general references:
 * [The 6809 Part 1: Design Philosophy, Part 2: Instruction Set Dead Ends, Old Trails and
 Apologies](http://www.retro.co.za/6809/documents/Byte_6809_Articles.pdf)
 
-## Undocumented Base-page Opcodes
-
 The best existing description of undocumented 6809 opcodes is [Atkinson page 153](https://colorcomputerarchive.com/repo/Documents/Books/Motorola%206809%20and%20Hitachi%206309%20Programming%20Reference%20(Darren%20Atkinson).pdf#page=153), but even this was not completely accurate. Several of the findings disclosed on this page are new discoveries.
 
-### XHCF (Halt-and-Catch-Fire)
+## XHCF
+
+Halt-and-Catch-Fire!
 
 Opcodes:
 ```
@@ -54,18 +77,24 @@ Opcodes:
 ```
   0x18 - X18 (3 cycles)
 ```
-This instruction just updates the flags.
+This instruction updates the flags.
 
 Flags:
-* H = I
-* Z = V
-* all other flags cleared
+* E' = (F & B6)
+* F' = (H & B5)
+* H' = (I & B4)
+* I' = (N & B3)
+* N' = (Z & B2)
+* Z' = (V & B1)
+* V' = (C & B0) | (Z & B2)
+* C' = 0
+where Bn is the byte a PC + 1 (the next opcode)
 
-### XNOP
+### NOP
 
 Opcodes:
 ```
-  0x1B - XNOP (2 cycles)
+  0x1B - NOP (2 cycles)
 ```
 
 This instruction behaves the same as NOP (0x12)
@@ -76,7 +105,7 @@ Opcodes:
 ```
   0x3B - XANDC #immediate8 (4-cycles)
 ```
-cl
+
 This instruction behaves like a 4-cycle version of ANDC
 
 ### XRES
@@ -129,7 +158,7 @@ Opcodes:
 
 These are exact aliases of the documented NEG instruction,  i.e. bit 0 of the opcode is ignored when decoding NEG.
 
-### XNC
+## XNC
 
 Opcodes:
 ```
@@ -140,7 +169,7 @@ Opcodes:
   0x72 - XNC extended
 ```
 
-This instruction behaves like NEG if C=0 or COM if C=1;
+TNhis instruction behaves like NEG if C=0 or COM if C=1;
 
 ### LSR
 
@@ -189,7 +218,6 @@ Flags:
 * V = 0
 * all other flags unchanged.
 
-
 ### Store Immediate
 
 Opcodes:
@@ -198,15 +226,10 @@ Opcodes:
   0xC7 - XSTB #immediate8
   0x8F - XSTX #immediate16
   0xCF - XSTU #immediate16
+  0x108F - STY #immediate
 ```
 
 These instructions are only partly functional.
-
-Flags:
-* N = 1
-* Z = 0
-* V = 0
-* all other flags unchanged
 
 Bus cycles (XSTA):
 ```
@@ -233,6 +256,10 @@ Bus cycles (XSTU):
   cycle 2 = read MSB of the 16-bit immediate operand (and discard the value)
   cycle 3 = write LSB of the 16-bit immediate operand with the LSB of the U register
 ```
+
+Flags:
+* rules for how N, Z, V set are complex, see seperate section
+See seperate section
 
 ## Undocumented Page-2 Opcodes
 
@@ -280,11 +307,13 @@ Bus cycles:
   cycle 20 - dead cycle
 ```
 
-## Store Immediate
+## Page-2 Store Immediate
 
 Opcodes:
 ```
+  0x10 0x87 - XSTA #immediate8
   0x10 0x8F - XSTY #immediate16
+  0x10 0xC7 - XSTB #immediate8
   0x10 0xCF - XSTS #immediate16
 ```
 
@@ -389,6 +418,88 @@ Flags:
 * N - set if the result is negative, otherwise cleared 
 * C - set if there is carry out of the 16-bit addition, otherwise cleared
 * V - set if there is two-complement signed overflow in the 16-bit addition, otherwise cleared
+
+## Store Immediate FLags
+
+The N, Z, V flag behaviour is complex, and depends on the group of the previous instruction.
+
+### Flags for 0x87 (STA) and 0xC7 (STB)
+
+The previous instuction can be categorized into one of 8 groups:
+
+* GRP_N0_Z1 (BITA, CMPA)
+   * Z = 1
+   * N = 0
+   * V = 0
+
+* GRP_A_00 (LDA, LDD)
+   * Z set if A is zero, otherwise cleared
+   * N set if A is negative, otherwise cleared
+   * V = 0
+
+* GRP_A_FF (ADCA, ADDA, ANDA, EORA, ORA, SBCA, SUBA)
+   * Z set if A = 0xFF, otherwise cleared
+   * N set if A is positive, otherwise cleared
+   * V = 0
+
+* GRP_A_01 (ANDD, ASLA, ASRA, COMA, DAA, DECA, INCA, LSRA, NEGA, ROLA, RORA, SUBD, TSTA, XDECA, XNCA)
+   * Z set if A = 0x01, otherwise cleared
+   * N set if (A - 1) is negative, otherwise cleared
+   * V set if A = 0x80, otherwise cleared
+
+* GRP_B_01 (SEX)
+   * Z set if B = 0x01, otherwise cleared
+   * N set if (B - 1) is negative, otherwise cleared
+   * V set if B = 0x80, otherwise cleared
+
+* GRP_R16_01 (CMPD, CMPS, CMPU, CMPX, CMPY, XADDD, XADDU)
+   * let R = result[15:8]
+   * Z set if R = 0x01, otherwise cleared
+   * N set if (R - 1) is negative, otherwise cleared
+   * V set if R = 0x80, otherwise cleared
+
+* GRP_LEA (LEAS, LEAU, LEAX, LEAY)
+   * let R = (index[15:8] | index[7:0])
+   * Z set if R = 0x01, otherwise cleared
+   * N set if (R - 1) is negative, otherwise cleared
+   * V set if R = 0x80, otherwise cleared
+
+* Default (all other instructions)
+   * N = 1
+   * Z = 0
+   * V = 0
+
+### Flags for 0x8F (STX)
+
+Flags:
+* N as above
+* if (X[7:0] != 0) then Z is cleared, otherwise as above
+* V = 0
+
+### Flags for 0xCF (STU)
+
+Flags:
+* N as above
+* if (U[7:0] != 0) then Z is cleared, otherwise as above
+* V = 0
+
+### Flags for Prefixed Store Immediate
+
+The presence of any prefixes simplifies the behaviour:
+
+* 0x10 0x87 (XSTA #immediate8)
+* 0x10 0x8F (XSTY #immediate16)
+* 0x10 0xC7 (XSTB #immediate8)
+* 0x10 0xCF (XSTS #immediate16)
+* 0x11 0x87 (XSTA #immediate8)
+* 0x11 0x8F (XSTX #immediate16)
+* 0x11 0xC7 (XSTB #immediate8)
+* 0x11 0xCF (XSTU #immediate16)
+
+Flags:
+* N = 1
+* Z = 0
+* V = 0
 
 ## Undefined values of the Half-Carry Flag
 
