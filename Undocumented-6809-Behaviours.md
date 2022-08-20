@@ -14,7 +14,7 @@
    * [XDEC](#xdec)
    * [XCLRA/B](#xclrab)
    * [Store Immediate](#store-immediate)
-   * [Store Immediate Flags](#store-immediate-flags)
+   * [Flags for Unprefixed Store Immediate](#flags-for-unprefixed-store-immediate)
 * [Undocumented Page-2 Opcodes](#undocumented-page-2-opcodes)
    * [XLBRA](#xlbra)
    * [XSWI2](#xswi2)
