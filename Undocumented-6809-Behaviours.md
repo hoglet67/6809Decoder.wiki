@@ -257,7 +257,7 @@ Bus cycles (XSTU):
 
 For the forms of Store Immediate that are unprefixed, the N, Z, V flag behaviour is complex, and depends on the group of the previous instruction.
 
-Flags for 0x87 (STA) and 0xC7 (STB):
+#### Flags for 0x87 (STA) and 0xC7 (STB):
 
 The previous instuction can be categorized into one of 8 groups:
 
@@ -303,14 +303,14 @@ The previous instuction can be categorized into one of 8 groups:
    * Z = 0
    * V = 0
 
-Flags for 0x8F (STX):
-* N as above
-* if (X[7:0] != 0) then Z is cleared, otherwise as above
+#### Flags for 0x8F (STX):
+* N updated as above
+* if (X[7:0] != 0) then Z is cleared, otherwise updated as above
 * V = 0
 
-Flags for 0xCF (STU):
-* N as above
-* if (U[7:0] != 0) then Z is cleared, otherwise as above
+#### Flags for 0xCF (STU):
+* N updated as above
+* if (U[7:0] != 0) then Z is cleared, otherwise updated as above
 * V = 0
 
 ## Undocumented Page-2 Opcodes
