@@ -53,7 +53,9 @@ Apologies](http://www.retro.co.za/6809/documents/Byte_6809_Articles.pdf)
 
 The best existing description of undocumented 6809 opcodes is [Atkinson page 153](https://colorcomputerarchive.com/repo/Documents/Books/Motorola%206809%20and%20Hitachi%206309%20Programming%20Reference%20(Darren%20Atkinson).pdf#page=153), but even this was not completely accurate. Several of the findings disclosed on this page are new discoveries.
 
-## XHCF
+## Undocumented Base-Page Opcodes
+
+### XHCF
 
 Halt-and-Catch-Fire!
 
@@ -154,7 +156,7 @@ Opcodes:
 
 These are exact aliases of the documented NEG instruction,  i.e. bit 0 of the opcode is ignored when decoding NEG.
 
-## XNC
+### XNC
 
 Opcodes:
 ```
