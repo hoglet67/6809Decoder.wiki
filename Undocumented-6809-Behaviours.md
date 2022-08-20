@@ -221,10 +221,9 @@ Flags:
 Opcodes:
 ```
   0x87 - XSTA #immediate8
-  0xC7 - XSTB #immediate8
   0x8F - XSTX #immediate16
+  0xC7 - XSTB #immediate8
   0xCF - XSTU #immediate16
-  0x108F - STY #immediate
 ```
 
 These instructions are only partly functional.
