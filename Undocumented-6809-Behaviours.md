@@ -14,6 +14,7 @@
    * [XDEC](#xdec)
    * [XCLRA/B](#xclrab)
    * [Store Immediate](#store-immediate)
+   * [Store Immediate Flags](#store-immediate-flags)
 * [Undocumented Page-2 Opcodes](#undocumented-page-2-opcodes)
    * [XLBRA](#xlbra)
    * [XSWI2](#xswi2)
@@ -23,11 +24,6 @@
    * [XFIRQ](#xfirq)
    * [XADDU](#xaddu)
    * [Page-3 Store Immediate](#page-3-store-immediate)
-* [Store Immediate Flags](#store_immediate_flags)
-   * [Flags for 0x87 (STA) and 0xC7 (STB)](#flags-for-0x87-sta-and-0xc7-stb)
-   * [Flags for 0x8F (STX)](#flags-for-0xcf-stx)
-   * [Flags for 0xCF (STU)](#flags-for-0xcf-stu)
-   * [Flags for Prefixed Store Immediate](#flags-for-prefixe-store-immediate)
 * [Undefined values of the Half-Carry Flag](#undefined-values-of-the-half-carry-flag)
 * [Undefined values of the Overflow Flag](#undefined-values-of-the-overflow-flag)
 * [Multiple Prefixes](#multiple-prefixes)
@@ -169,7 +165,7 @@ Opcodes:
   0x72 - XNC extended
 ```
 
-TNhis instruction behaves like NEG if C=0 or COM if C=1;
+This instruction behaves like NEG if C=0 or COM if C=1;
 
 ### LSR
 
@@ -257,9 +253,65 @@ Bus cycles (XSTU):
   cycle 3 = write LSB of the 16-bit immediate operand with the LSB of the U register
 ```
 
-Flags:
-* rules for how N, Z, V set are complex, see seperate section
-See seperate section
+### Flags for unprefixed Store Immediate
+
+For the forms of Store Immediate that are unprefixed, the N, Z, V flag behaviour is complex, and depends on the group of the previous instruction.
+
+Flags for 0x87 (STA) and 0xC7 (STB):
+
+The previous instuction can be categorized into one of 8 groups:
+
+* GRP_N0_Z1 (BITA, CMPA)
+   * Z = 1
+   * N = 0
+   * V = 0
+
+* GRP_A_00 (LDA, LDD)
+   * Z set if A is zero, otherwise cleared
+   * N set if A is negative, otherwise cleared
+   * V = 0
+
+* GRP_A_FF (ADCA, ADDA, ANDA, EORA, ORA, SBCA, SUBA)
+   * Z set if A = 0xFF, otherwise cleared
+   * N set if A is positive, otherwise cleared
+   * V = 0
+
+* GRP_A_01 (ANDD, ASLA, ASRA, COMA, DAA, DECA, INCA, LSRA, NEGA, ROLA, RORA, SUBD, TSTA, XDECA, XNCA)
+   * Z set if A = 0x01, otherwise cleared
+   * N set if (A - 1) is negative, otherwise cleared
+   * V set if A = 0x80, otherwise cleared
+
+* GRP_B_01 (SEX)
+   * Z set if B = 0x01, otherwise cleared
+   * N set if (B - 1) is negative, otherwise cleared
+   * V set if B = 0x80, otherwise cleared
+
+* GRP_R16_01 (CMPD, CMPS, CMPU, CMPX, CMPY, XADDD, XADDU)
+   * let R = result[15:8]
+   * Z set if R = 0x01, otherwise cleared
+   * N set if (R - 1) is negative, otherwise cleared
+   * V set if R = 0x80, otherwise cleared
+
+* GRP_LEA (LEAS, LEAU, LEAX, LEAY)
+   * let R = (index[15:8] | index[7:0])
+   * Z set if R = 0x01, otherwise cleared
+   * N set if (R - 1) is negative, otherwise cleared
+   * V set if R = 0x80, otherwise cleared
+
+* Default (all other instructions)
+   * N = 1
+   * Z = 0
+   * V = 0
+
+Flags for 0x8F (STX):
+* N as above
+* if (X[7:0] != 0) then Z is cleared, otherwise as above
+* V = 0
+
+Flags for 0xCF (STU):
+* N as above
+* if (U[7:0] != 0) then Z is cleared, otherwise as above
+* V = 0
 
 ## Undocumented Page-2 Opcodes
 
@@ -306,8 +358,25 @@ Bus cycles:
   cycle 19 - read 0xFFF5
   cycle 20 - dead cycle
 ```
+### XADD
 
-## Page-2 Store Immediate
+Opcodes:
+```
+  0x10 0xC3 - XADDD #immediate16.
+  0x10 0xD3 - XADDD direct.
+  0x10 0xE3 - XADDD indirect.
+  0x10 0xF3 - XADDD extended.
+```
+
+XADDD performs a 16-bit addition of the operand with D, and sets the Z,N,C,V flags in an identical manner to ADDD. The result is, however, not written back to U. So it's not idendical to ADDD. It could also be thought of as a CMPD where the ALU is set to ADD16 rather than SUB16.
+
+Flags:
+* Z - set if the result is zero, otherwise cleared
+* N - set if the result is negative, otherwise cleared 
+* C - set if there is carry out of the 16-bit addition, otherwise cleared
+* V - set if there is two-complement signed overflow in the 16-bit addition, otherwise cleared
+
+### Page-2 Store Immediate
 
 Opcodes:
 ```
@@ -341,23 +410,13 @@ Bus cycles: (XSTS):
   cycle 4 = write LSB of the 16-bit immediate operand with the LSB of the S register
 ```
 
-### XADD
-
-Opcodes:
-```
-  0x10 0xC3 - XADDD #immediate16.
-  0x10 0xD3 - XADDD direct.
-  0x10 0xE3 - XADDD indirect.
-  0x10 0xF3 - XADDD extended.
-```
-
-XADDD performs a 16-bit addition of the operand with D, and sets the Z,N,C,V flags in an identical manner to ADDD. The result is, however, not written back to U. So it's not idendical to ADDD. It could also be thought of as a CMPD where the ALU is set to ADD16 rather than SUB16.
+These instructions are similar to the unprefixed versions, except the flag behaviour is simpler.
 
 Flags:
-* Z - set if the result is zero, otherwise cleared
-* N - set if the result is negative, otherwise cleared 
-* C - set if there is carry out of the 16-bit addition, otherwise cleared
-* V - set if there is two-complement signed overflow in the 16-bit addition, otherwise cleared
+* N = 1
+* Z = 0
+* V = 0
+* all other flags unchanged
 
 ## Undocumented Page-3 Opcodes
 
@@ -419,87 +478,23 @@ Flags:
 * C - set if there is carry out of the 16-bit addition, otherwise cleared
 * V - set if there is two-complement signed overflow in the 16-bit addition, otherwise cleared
 
-## Store Immediate FLags
+### Page-3 Store Immediate
 
-The N, Z, V flag behaviour is complex, and depends on the group of the previous instruction.
+Opcodes:
+```
+  0x11 0x87 - XSTA #immediate8
+  0x11 0x8F - XSTX #immediate16
+  0x11 0xC7 - XSTB #immediate8
+  0x11 0xCF - XSTU #immediate16
+```
 
-### Flags for 0x87 (STA) and 0xC7 (STB)
-
-The previous instuction can be categorized into one of 8 groups:
-
-* GRP_N0_Z1 (BITA, CMPA)
-   * Z = 1
-   * N = 0
-   * V = 0
-
-* GRP_A_00 (LDA, LDD)
-   * Z set if A is zero, otherwise cleared
-   * N set if A is negative, otherwise cleared
-   * V = 0
-
-* GRP_A_FF (ADCA, ADDA, ANDA, EORA, ORA, SBCA, SUBA)
-   * Z set if A = 0xFF, otherwise cleared
-   * N set if A is positive, otherwise cleared
-   * V = 0
-
-* GRP_A_01 (ANDD, ASLA, ASRA, COMA, DAA, DECA, INCA, LSRA, NEGA, ROLA, RORA, SUBD, TSTA, XDECA, XNCA)
-   * Z set if A = 0x01, otherwise cleared
-   * N set if (A - 1) is negative, otherwise cleared
-   * V set if A = 0x80, otherwise cleared
-
-* GRP_B_01 (SEX)
-   * Z set if B = 0x01, otherwise cleared
-   * N set if (B - 1) is negative, otherwise cleared
-   * V set if B = 0x80, otherwise cleared
-
-* GRP_R16_01 (CMPD, CMPS, CMPU, CMPX, CMPY, XADDD, XADDU)
-   * let R = result[15:8]
-   * Z set if R = 0x01, otherwise cleared
-   * N set if (R - 1) is negative, otherwise cleared
-   * V set if R = 0x80, otherwise cleared
-
-* GRP_LEA (LEAS, LEAU, LEAX, LEAY)
-   * let R = (index[15:8] | index[7:0])
-   * Z set if R = 0x01, otherwise cleared
-   * N set if (R - 1) is negative, otherwise cleared
-   * V set if R = 0x80, otherwise cleared
-
-* Default (all other instructions)
-   * N = 1
-   * Z = 0
-   * V = 0
-
-### Flags for 0x8F (STX)
-
-Flags:
-* N as above
-* if (X[7:0] != 0) then Z is cleared, otherwise as above
-* V = 0
-
-### Flags for 0xCF (STU)
-
-Flags:
-* N as above
-* if (U[7:0] != 0) then Z is cleared, otherwise as above
-* V = 0
-
-### Flags for Prefixed Store Immediate
-
-The presence of any prefixes simplifies the behaviour:
-
-* 0x10 0x87 (XSTA #immediate8)
-* 0x10 0x8F (XSTY #immediate16)
-* 0x10 0xC7 (XSTB #immediate8)
-* 0x10 0xCF (XSTS #immediate16)
-* 0x11 0x87 (XSTA #immediate8)
-* 0x11 0x8F (XSTX #immediate16)
-* 0x11 0xC7 (XSTB #immediate8)
-* 0x11 0xCF (XSTU #immediate16)
+These instructions are similar to the unprefixed versions, except the flag behaviour is simpler.
 
 Flags:
 * N = 1
 * Z = 0
 * V = 0
+* all other flags unchanged
 
 ## Undefined values of the Half-Carry Flag
 
