@@ -43,7 +43,7 @@ These behaviours have been validated against original devices, by writing test c
 The following 6809 references were used in the development of the 6809/6309 Bus Protocol decoder:
 * [Motorola 6809E datasheet](http://www.bitsavers.org/components/motorola/_dataSheets/6809E.pdf)
 * [Motorola 6809 and Hitachi 6309 Programmer's Reference, by Darren Atkinson](https://colorcomputerarchive.com/repo/Documents/Books/Motorola%206809%20and%20Hitachi%206309%20Programming%20Reference%20(Darren%20Atkinson).pdf)
-* [MC6809 Cycle-By-Cycle Performance](http://atjs.mbnet.fi/mc6809/Information/6809cyc.txt)
+* [MC6809 Cycle-By-Cycle Performance](https://web.archive.org/web/20210515042135/http://atjs.mbnet.fi/mc6809/Information/6809cyc.txt)
 * [Undocumented 6809 Opcodes](http://dragon32.info/info/undocops.html)
 * [comp.sys.m6809 usenet archive](https://groups.google.com/g/comp.sys.m6809)
 
