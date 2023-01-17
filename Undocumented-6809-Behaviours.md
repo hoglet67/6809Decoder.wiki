@@ -6,7 +6,7 @@
    * [XHCF](#xhcf)
    * [X18](#x18)
    * [NOP](#nop)
-   * [XANDC](#xandc)
+   * [XANDCC](#xandcc)
    * [XRES](#xres)
    * [NEG](#neg)
    * [XNC](#xnc)
@@ -97,14 +97,14 @@ Opcodes:
 
 This instruction behaves the same as NOP (0x12)
 
-### XANDC
+### XANDCC
 
 Opcodes:
 ```
-  0x38 - XANDC #immediate8 (4-cycles)
+  0x38 - XANDCC #immediate8 (4-cycles)
 ```
 
-This instruction behaves like a 4-cycle version of ANDC
+This instruction behaves like a 4-cycle version of ANDCC
 
 ### XRES
 
