@@ -359,7 +359,7 @@ Bus cycles:
   cycle 19 - read 0xFFF5
   cycle 20 - dead cycle
 ```
-### XADD
+### XADDD
 
 Opcodes:
 ```
@@ -369,7 +369,7 @@ Opcodes:
   0x10 0xF3 - XADDD extended.
 ```
 
-XADDD performs a 16-bit addition of the operand with D, and sets the Z,N,C,V flags in an identical manner to ADDD. The result is, however, not written back to U. So it's not idendical to ADDD. It could also be thought of as a CMPD where the ALU is set to ADD16 rather than SUB16.
+XADDD performs a 16-bit addition of the operand with D, and sets the Z,N,C,V flags in an identical manner to ADDD. The result is, however, not written back to D. So it's not idendical to ADDD. It could also be thought of as a CMPD where the ALU is set to ADD16 rather than SUB16.
 
 Flags:
 * Z - set if the result is zero, otherwise cleared
