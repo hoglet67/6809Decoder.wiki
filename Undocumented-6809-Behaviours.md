@@ -101,7 +101,7 @@ This instruction behaves the same as NOP (0x12)
 
 Opcodes:
 ```
-  0x3B - XANDC #immediate8 (4-cycles)
+  0x38 - XANDC #immediate8 (4-cycles)
 ```
 
 This instruction behaves like a 4-cycle version of ANDC
