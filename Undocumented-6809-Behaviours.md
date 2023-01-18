@@ -86,7 +86,8 @@ Flags:
 * Z' = (V & B1)
 * V' = (C & B0) | (Z & B2)
 * C' = 0
-Where Bn is bit n of the byte at PC + 1 (the next opcode)
+
+where Bn is bit n of the byte at PC + 1 (the next opcode)
 
 ### NOP
 
