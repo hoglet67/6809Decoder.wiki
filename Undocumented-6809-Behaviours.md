@@ -46,6 +46,7 @@ The following 6809 references were used in the development of the 6809/6309 Bus 
 * [MC6809 Cycle-By-Cycle Performance](https://web.archive.org/web/20210515042135/http://atjs.mbnet.fi/mc6809/Information/6809cyc.txt)
 * [Undocumented 6809 Opcodes](http://dragon32.info/info/undocops.html)
 * [comp.sys.m6809 usenet archive](https://groups.google.com/g/comp.sys.m6809)
+* [The Comprehensive Document of 6809 Undocumented and Undefined Bahaviour by David Flamand, August 2022](https://gitlab.com/dfffffff/6809_undoc/-/blob/main/6809_undocumented_behavior.pdf)
 
 More general references:
 * [The 6809 Part 1: Design Philosophy, Part 2: Instruction Set Dead Ends, Old Trails and
@@ -88,6 +89,8 @@ Flags:
 * C' = 0
 
 where Bn is bit n of the byte at PC + 1 (the next opcode)
+
+Note: the extact way in which this instruction depends on the following byte (Bn) was discovered by David Flamand, see his document in the [References](#references) section.
 
 ### NOP
 
