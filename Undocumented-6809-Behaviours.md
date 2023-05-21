@@ -200,9 +200,11 @@ Opcodes:
 This instruction is similar to DEC instruction, except that the carry flag is modified.
 
 Flags:
-* Z - set if the result is zero, otherwise cleared
-* N - set if the result is negative, otherwise cleared 
-* C - cleared if the operand is zero, otherwise set
+* Z - set if the result is zero, otherwise cleared (the same as DEC)
+* N - set if the result is negative, otherwise cleared (the same as DEC)
+* V - set if the operand is is 0x80, otherwise cleared (the same as DEC)
+* C - cleared if the operand is zero, otherwise set (different to DEC)
+
 * all other flags unchanged
 
 ### XCLRA/B
