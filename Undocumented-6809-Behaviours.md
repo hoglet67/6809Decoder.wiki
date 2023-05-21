@@ -204,7 +204,6 @@ Flags:
 * N - set if the result is negative, otherwise cleared (the same as DEC)
 * V - set if the operand is is 0x80, otherwise cleared (the same as DEC)
 * C - cleared if the operand is zero, otherwise set (different to DEC)
-
 * all other flags unchanged
 
 ### XCLRA/B
