@@ -233,7 +233,7 @@ After a two's complement overflow:
 ACCA = 8-bit two-complement remainer (which will be correct and will have the sign of the dividend)
 ACCB = 8-bit magnitude of the quotient (which will be 128..255)
 Z = 0
-N = 0
+N = 1 (corrected 29/6/26 to match decoder and #9)
 V = 1
 C = bit 0 of the magnitude of the quotient
 ```
@@ -264,7 +264,7 @@ ACCB = unchanged
 ACCE = unchanged
 ACCF = unchanged
 Z = 1
-N = 0
+N = 1 (corrected 29/6/26 to match decoder and #9)
 V = 0
 C = unchanged
 ```
