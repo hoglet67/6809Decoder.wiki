@@ -327,10 +327,10 @@ The undocumented Page-2 opcodes generally behave as the unprefixed opcode, with 
 
 Opcodes:
 ```
-  0x10 0x20 - XLBRA relative16 (5 cycles)
+  0x10 0x20 - XLBRA relative16 (6 cycles)
 ```
 
-This instruction is the same as LBRA (0x16), except it take 5 cycles rather than 4 cycles.
+This instruction is the same as LBRA (0x16), except it take 6 cycles rather than 5 cycles.
 
 ### XSWI2
 
